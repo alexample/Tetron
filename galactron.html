@@ -87,12 +87,12 @@ html,body{margin:0;height:100%;background:#000;color:var(--ink);overflow:hidden;
   <button class="go" id="play" style="margin:6px 0 4px">JUGAR</button>
   <table class="recs" id="recMenu"></table>
   <p>Un enjambre de naves de luz flota en formación sobre la rejilla. De vez en cuando se lanzan en picado contra ti, disparando. Derríbalas a todas para pasar de oleada.</p>
-  <p>Solo puedes tener un disparo en pantalla: apunta bien. Las naves que caen en picado valen el doble, y la nave nodriza con su escolta, mucho más.</p>
+  <p>Solo puedes tener una bala en el aire: hasta que no pase por encima de la última fila de naves no puedes disparar otra, así que apunta bien. Las naves que caen en picado valen el doble, y la nave nodriza con su escolta, mucho más.</p>
   <div class="legend"><span style="--c:#3b7bff">Dron 30</span><span style="--c:#c45bff">Caza 40</span><span style="--c:#ff3b5c">Escolta 50</span><span style="--c:#ffe23a">Nodriza 60–800</span></div>
   <div class="keys">
     <b>◀ ▶ · A D</b><span>mover la nave</span>
-    <b>FUEGO · ESPACIO</b><span>disparar (mantén pulsado)</span>
-    <b>TÁCTIL</b><span>arrastra para moverte; mientras tocas la pantalla, disparas</span>
+    <b>FUEGO · ESPACIO</b><span>disparar: una bala por pulsación</span>
+    <b>TÁCTIL</b><span>toca la pantalla para disparar; arrastra para moverte (con otro dedo puedes seguir disparando)</span>
     <b>P</b><span>pausa</span>
   </div>
   <a href="index.html" style="display:inline-block;margin-top:14px;font:800 14px Orbitron,sans-serif;letter-spacing:.12em;color:#9fc0da;border:1.5px solid #2a4a66;border-radius:10px;padding:12px 22px;text-decoration:none">◀ JUEGOS</a>
@@ -251,7 +251,7 @@ function flushBatch(){ctx.globalCompositeOperation='source-over';ctx.fillStyle='
 
 /* ---------- estado ---------- */
 let st='menu',time=0,shake=0,score=0,wave=1,lives=3,best=0,extraGiven=false;
-let player,shot=null,enemies=[],ebul=[],parts=[],pops=[],sway=0,swayT=0,diveCD=2,respawnT=0,waveT=0,fireHeld=false,keyDir=0,touchX=null;
+let player,shot=null,enemies=[],ebul=[],parts=[],pops=[],sway=0,swayT=0,diveCD=2,respawnT=0,waveT=0,keyDir=0,touchX=null;
 let recs=[];try{recs=JSON.parse(localStorage.getItem('galactron_recs')||'[]');if(!Array.isArray(recs))recs=[]}catch(e){recs=[]}
 try{best=Math.max(+localStorage.getItem('galactron_best')||0,recs[0]?recs[0].s:0)}catch(e){}
 
@@ -304,11 +304,11 @@ function update(dt){
   swayT+=dt;sway=Math.sin(swayT*.55)*1.8;
   // jugador
   if(player.alive){let dir=keyDir;if(touchX!=null){const d=touchX-player.x;dir=Math.abs(d)<.15?0:Math.sign(d)*Math.min(1,Math.abs(d)/.6)}
-    player.x=clamp(player.x+dir*12*dt,-XW,XW);player.inv=Math.max(0,player.inv-dt);if(fireHeld)fire()}
+    player.x=clamp(player.x+dir*12*dt,-XW,XW);player.inv=Math.max(0,player.inv-dt)}
   else if(st==='play'){respawnT-=dt;if(respawnT<=0&&!enemies.some(e=>e.st==='dive'&&e.z<14)){player={x:0,z:0,alive:true,inv:2};say('¡LISTO!','#22e6ff')}}
   if(st==='dying'){respawnT-=dt;if(respawnT<=0)return gameOver()}
   // disparo
-  if(shot){shot.z+=46*dt;if(shot.z>ZTOP+6)shot=null;else for(const e of enemies)if(!e.dead&&e.st!=='in'&&Math.hypot(e.x-shot.x,e.z-shot.z)<.75){killEnemy(e);shot=null;break}}
+  if(shot){shot.z+=46*dt;const roof=enemies.reduce((m,e)=>e.dead?m:Math.max(m,e.z),ZTOP-6);if(shot.z>roof+1.2)shot=null;else for(const e of enemies)if(!e.dead&&e.st!=='in'&&Math.hypot(e.x-shot.x,e.z-shot.z)<.75){killEnemy(e);shot=null;break}}
   // enemigos
   diveCD-=dt;if(diveCD<=0&&st==='play'&&player.alive){launch();const left=enemies.filter(e=>!e.dead).length;diveCD=cf.diveEvery*(left<8?.45:1)*rnd(.7,1.3)}
   for(const e of enemies){if(e.dead)continue;e.flap+=dt*(e.st==='form'?4:9);const[sx,sz]=slotPos(e);
@@ -427,17 +427,17 @@ const held={L:0,R:0};const updDir=()=>{keyDir=held.R-held.L};
 addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT'){if(e.key==='Enter')saveRec();return}const k=e.key.toLowerCase();
   if(k==='enter'&&(st==='menu'||st==='over')){start();return}
   if(k==='p'||k==='escape'){pause(st==='play');return}
-  if(k==='arrowleft'||k==='a')held.L=1;else if(k==='arrowright'||k==='d')held.R=1;else if(k===' '||k==='arrowup'||k==='w'){fireHeld=true;fire()}else return;updDir();e.preventDefault()});
-addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k==='arrowleft'||k==='a')held.L=0;else if(k==='arrowright'||k==='d')held.R=0;else if(k===' '||k==='arrowup'||k==='w')fireHeld=false;updDir()});
+  if(k==='arrowleft'||k==='a')held.L=1;else if(k==='arrowright'||k==='d')held.R=1;else if(k===' '||k==='arrowup'||k==='w'){if(!e.repeat)fire()}else return;updDir();e.preventDefault()});
+addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k==='arrowleft'||k==='a')held.L=0;else if(k==='arrowright'||k==='d')held.R=0;updDir()});
 document.querySelectorAll('#pad button').forEach(b=>{const a=b.dataset.a;
-  const up=()=>{b.classList.remove('on');if(a==='F')fireHeld=false;else{held[a]=0;updDir()}};
-  b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);b.classList.add('on');if(a==='F'){fireHeld=true;fire()}else{held[a]=1;updDir()}});
+  const up=()=>{b.classList.remove('on');if(a!=='F'){held[a]=0;updDir()}};
+  b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);b.classList.add('on');if(a==='F')fire();else{held[a]=1;updDir()}});
   ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,up))});
 // táctil en la pista: la nave va hacia tu dedo y dispara mientras tocas
 let tp=null;
-cv.addEventListener('pointerdown',e=>{tp={id:e.pointerId,sx:e.clientX,px:player?player.x:0};cv.setPointerCapture(e.pointerId);fireHeld=true;fire()});
-cv.addEventListener('pointermove',e=>{if(!tp||!player)return;touchX=clamp(tp.px+(e.clientX-tp.sx)/cw*XW*2.4,-XW,XW)});
-const tEnd=()=>{tp=null;touchX=null;fireHeld=false};cv.addEventListener('pointerup',tEnd);cv.addEventListener('pointercancel',tEnd);
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);fire();if(!tp)tp={id:e.pointerId,sx:e.clientX,px:player?player.x:0}});
+cv.addEventListener('pointermove',e=>{if(!tp||e.pointerId!==tp.id||!player)return;if(Math.abs(e.clientX-tp.sx)>6)touchX=clamp(tp.px+(e.clientX-tp.sx)/cw*XW*2.4,-XW,XW)});
+const tEnd=e=>{if(tp&&e.pointerId===tp.id){tp=null;touchX=null}};cv.addEventListener('pointerup',tEnd);cv.addEventListener('pointercancel',tEnd);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)});
 function start(){if(st==='over')saveRec();$('menu').classList.remove('show');$('over').classList.remove('show');beatShown=false;newGame();hud()}
 $('play').onclick=start;$('again').onclick=start;$('resume').onclick=()=>pause(false);$('saveRec').onclick=saveRec;
