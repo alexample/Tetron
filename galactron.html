@@ -116,7 +116,7 @@ const $=id=>document.getElementById(id);
 const rgba=(c,a)=>`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`;
 const rnd=(a,b)=>a+Math.random()*(b-a), ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const NEAR=.35, XW=7.6;var fitReady=false;
+const NEAR=.35, XW=8.6;var fitReady=false;
 
 /* ---------- paletas por oleada (mismas que TETRON) ---------- */
 const THEMES=[
@@ -256,7 +256,7 @@ let recs=[];try{recs=JSON.parse(localStorage.getItem('galactron_recs')||'[]');if
 try{best=Math.max(+localStorage.getItem('galactron_best')||0,recs[0]?recs[0].s:0)}catch(e){}
 
 const LAYOUT=[['flag',[3,6]],['escort',[2,3,4,5,6,7]],['fighter',[1,2,3,4,5,6,7,8]],['drone',[0,1,2,3,4,5,6,7,8,9]],['drone',[0,1,2,3,4,5,6,7,8,9]],['drone',[0,1,2,3,4,5,6,7,8,9]]];
-const ZTOP=27,ROWG=1.55,COLG=1.5;
+const ZTOP=23,ROWG=1.8,COLG=1.5;
 const slotPos=e=>[(e.col-4.5)*COLG+sway,ZTOP-e.row*ROWG];
 function wcfg(w){return{diveEvery:Math.max(.7,2.6-(w-1)*.22),maxDivers:Math.min(8,2+w),speed:Math.min(22,11+(w-1)*1.1),fireP:Math.min(.9,.35+(w-1)*.08),bspeed:Math.min(26,15+(w-1)*1.2)}}
 
@@ -301,19 +301,19 @@ function update(dt){
   parts=parts.filter(p=>p.life>0);for(const p of pops)p.t+=dt;pops=pops.filter(p=>p.t<1);
   if(st!=='play'&&st!=='dying'&&st!=='clear')return;
   const cf=wcfg(wave);
-  swayT+=dt;sway=Math.sin(swayT*.55)*1.8;
+  swayT+=dt;sway=Math.sin(swayT*.5)*1.0;
   // jugador
   if(player.alive){let dir=keyDir;if(touchX!=null){const d=touchX-player.x;dir=Math.abs(d)<.15?0:Math.sign(d)*Math.min(1,Math.abs(d)/.6)}
     player.x=clamp(player.x+dir*12*dt,-XW,XW);player.inv=Math.max(0,player.inv-dt)}
   else if(st==='play'){respawnT-=dt;if(respawnT<=0&&!enemies.some(e=>e.st==='dive'&&e.z<14)){player={x:0,z:0,alive:true,inv:2};say('¡LISTO!','#22e6ff')}}
   if(st==='dying'){respawnT-=dt;if(respawnT<=0)return gameOver()}
   // disparo
-  if(shot){shot.z+=46*dt;const roof=enemies.reduce((m,e)=>e.dead?m:Math.max(m,e.z),ZTOP-6);if(shot.z>roof+1.2)shot=null;else for(const e of enemies)if(!e.dead&&e.st!=='in'&&Math.hypot(e.x-shot.x,e.z-shot.z)<.75){killEnemy(e);shot=null;break}}
+  if(shot){shot.z+=46*dt;const roof=enemies.reduce((m,e)=>e.dead?m:Math.max(m,e.z),ZTOP-6);if(shot.z>roof+1.2)shot=null;else for(const e of enemies)if(!e.dead&&e.st!=='in'&&Math.hypot(e.x-shot.x,e.z-shot.z)<.7){killEnemy(e);shot=null;break}}
   // enemigos
   diveCD-=dt;if(diveCD<=0&&st==='play'&&player.alive){launch();const left=enemies.filter(e=>!e.dead).length;diveCD=cf.diveEvery*(left<8?.45:1)*rnd(.7,1.3)}
   for(const e of enemies){if(e.dead)continue;e.flap+=dt*(e.st==='form'?4:9);const[sx,sz]=slotPos(e);
     if(e.st==='in'){e.ent-=dt;if(e.ent<=0){e.x+=(sx-e.x)*Math.min(1,dt*3);e.z+=(sz-e.z)*Math.min(1,dt*3);e.ang=0;if(Math.hypot(sx-e.x,sz-e.z)<.05)e.st='form'}}
-    else if(e.st==='form'){e.x=sx;e.z=sz;e.ang=Math.sin(time*2+e.col)*.06}
+    else if(e.st==='form'){e.x=sx;e.z=sz;e.ang=0}
     else if(e.st==='dive'){const P4=e.path,n=P4.length-1,i=e.seg,p0=P4[Math.max(0,i-1)],p1=P4[i],p2=P4[i+1],p3=P4[Math.min(n,i+2)];
       const L=Math.hypot(p2[0]-p1[0],p2[1]-p1[1])||1;e.u+=cf.speed*dt/L;if(e.u>=1){e.u-=1;e.seg++}
       if(e.seg>=n){e.st='back';e.x=sx;e.z=ZTOP+12}else{const q=cr(p0,p1,p2,p3,e.u),vx=q[0]-e.x,vz=q[1]-e.z;if(vx||vz)e.ang=Math.atan2(vx,-vz);e.x=q[0];e.z=q[1]}
@@ -351,8 +351,8 @@ function draw(){const px=player?player.x:Math.sin(time*.5)*3;setCam(px*.35);
   const rp=new Path2D();for(const x of[-XW-.6,XW+.6])seg(rp,P(x,.05,-10),P(x,.05,96));glow(rp,th.rail,.8,2);
   // objetos, de lejos a cerca
   beginBatch();
-  for(const e of enemies){if(e.st==='in'&&e.ent>0)continue;const fr=SPR[e.t][Math.sin(e.flap)>0?0:1]||SPR[e.t][0];addSprite(fr,e.x,e.z,.55+(e.st==='dive'?.25:0),e.ang,.15)}
-  if(player&&player.alive){const blink=player.inv>0&&Math.sin(time*30)>0;addSprite(SPR.player[0],player.x,0,.55,0,.17,blink?.35:1)}
+  for(const e of enemies){if(e.st==='in'&&e.ent>0)continue;const fi=(e.st==='form'||e.st==='in')?Math.floor(time*2.2)%2:(Math.sin(e.flap)>0?0:1),fr=SPR[e.t][fi]||SPR[e.t][0];addSprite(fr,e.x,e.z,.55+(e.st==='dive'?.25:0),e.ang,.12)}
+  if(player&&player.alive){const blink=player.inv>0&&Math.sin(time*30)>0;addSprite(SPR.player[0],player.x,0,.55,0,.16,blink?.35:1)}
   flushBatch();
   ctx.globalCompositeOperation='lighter';
   if(shot){const p=new Path2D();seg(p,P(shot.x,.7,shot.z-.8),P(shot.x,.7,shot.z+.4));glow(p,[255,255,255],1,2.2);glow(p,PCOL,.8,4)}
