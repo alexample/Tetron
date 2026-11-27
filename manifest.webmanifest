@@ -1,7 +1,7 @@
 {
-  "name": "TETRON",
-  "short_name": "TETRON",
-  "description": "Tetris vectorial en 3D estilo Tron: modo arcade y clásico.",
+  "name": "NEÓN ARCADE",
+  "short_name": "NEÓN",
+  "description": "Juegos arcade vectoriales en 3D: TETRON y GALACTRON.",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",

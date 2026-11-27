@@ -1,7 +1,11 @@
-# TETRON
+# NEÓN ARCADE
 
-Tetris vectorial en 3D estilo Tron, con modo arcade y modo clásico. Música y efectos con botones
-independientes, y tabla de récords online.
+Juegos arcade vectoriales en 3D con estética de neón:
+
+- **TETRON** (`tetron.html`): tetris a la carrera, modo arcade y modo clásico.
+- **GALACTRON** (`galactron.html`): enjambre de naves en formación que se lanzan en picado.
+
+La portada (`index.html`) enlaza los juegos. Música y efectos con botones independientes y tabla de récords online compartida.
 
 Web: https://alexample.github.io/Tetron/
 
