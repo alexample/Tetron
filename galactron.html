@@ -130,16 +130,85 @@ const THEMES=[
 const WNAMES=['ENJAMBRE','SEGUNDA OLA','TORMENTA SOLAR','NEBULOSA ROJA','CINTURÓN HELADO','REINA MAGENTA','HIPERESPACIO'];
 const th={};const setTh=t=>{for(const k in t)th[k]=[...t[k]]};setTh(THEMES[0]);let thT=THEMES[0];
 
-/* ---------- naves: siluetas 2D (medio perfil derecho, de morro a cola) ---------- */
-const mirror=h=>{const r=h.map(p=>[p[0],p[1]]),l=h.slice(1,-1).reverse().map(p=>[-p[0],p[1]]);return r.concat(l)};
-const SHAPES={
- player:mirror([[0,1.05],[.22,.4],[.42,.18],[.9,-.15],[.95,-.62],[.4,-.38],[.24,-.72],[0,-.5]]),
- drone:f=>mirror([[0,-.62],[.28,-.18],[.82,-.5+f],[.78,.18],[.32,.3],[0,.55]]),
- fighter:f=>mirror([[0,-.72],[.22,-.12],[.86,-.34+f],[.62,.42],[.2,.24],[0,.5]]),
- escort:f=>mirror([[0,-.75],[.3,-.35],[.48,-.62],[.9,-.08+f],[.7,.42],[.26,.3],[0,.62]]),
- flag:f=>mirror([[0,-.85],[.34,-.32],[.62,-.7],[1.02,-.2+f],[.98,.3],[.55,.6],[.28,.34],[0,.75]])};
 const ETYPES={drone:{col:[59,123,255],pts:[30,60]},fighter:{col:[196,91,255],pts:[40,80]},escort:{col:[255,59,92],pts:[50,100]},flag:{col:[255,226,58],pts:[60,150]}};
 const PCOL=[34,230,255];
+/* naves: sprites originales en "píxeles vectoriales". Morro de los enemigos hacia abajo (hacia el jugador). */
+const PAL={b:[59,123,255],c:[34,230,255],w:[235,245,255],p:[196,91,255],m:[255,43,214],r:[255,59,92],o:[255,150,40],y:[255,226,58],g:[61,255,122]};
+const SPR={
+ player:[[
+ '.....w.....',
+ '.....w.....',
+ '....cwc....',
+ '....cmc....',
+ '...ccmcc...',
+ 'c..ccccc..c',
+ 'cc.ccccc.cc',
+ 'ccccc.ccccc',
+ 'cc.c...c.cc',
+ '..o.....o..']],
+ drone:[[
+ 'b.........b',
+ 'bb..ccc..bb',
+ '.bbbcwcbbb.',
+ '..bbcccbb..',
+ '.bb.bbb.bb.',
+ 'bb...b...bb',
+ '.....b.....'],[
+ '...........',
+ '...bcccb...',
+ 'bbbbcwcbbbb',
+ '.bbbcccbbb.',
+ '..b.bbb.b..',
+ '.bb..b..bb.',
+ '.....b.....']],
+ fighter:[[
+ 'p.........p',
+ 'pp...m...pp',
+ '.ppp.m.ppp.',
+ '..ppmmmpp..',
+ '...pmwmp...',
+ '....ppp....',
+ '.....p.....'],[
+ '...........',
+ 'p....m....p',
+ 'ppp..m..ppp',
+ '.ppppmpppp.',
+ '...pmwmp...',
+ '....ppp....',
+ '.....p.....']],
+ escort:[[
+ '..rrrrrrr..',
+ '.rrooyoorr.',
+ 'rr.ooooo.rr',
+ 'r..rrorr..r',
+ 'r...r.r...r',
+ 'rr..r.r..rr',
+ '....o.o....'],[
+ '..rrrrrrr..',
+ '.rrooyoorr.',
+ '.r.ooooo.r.',
+ 'rr.rrorr.rr',
+ 'r...r.r...r',
+ '....r.r....',
+ '....o.o....']],
+ flag:[[
+ '..y...y...y..',
+ '..yy..y..yy..',
+ '.yyyyyyyyyyy.',
+ 'yyoowyyywooyy',
+ 'yoorrrrrrrooy',
+ '.y.orrrrro.y.',
+ '.....r.r.....',
+ '....rr.rr....'],[
+ '..y...y...y..',
+ '...y..y..y...',
+ '.yyyyyyyyyyy.',
+ 'yyoowyyywooyy',
+ '.yorrrrrrroy.',
+ 'yy.orrrrro.yy',
+ '.....r.r.....',
+ '....rr.rr....']]};
+
 
 /* ---------- lienzo y cámara ---------- */
 const cv=$('c'),ctx=cv.getContext('2d');let cw,ch,dpr,ox,oy,foc;
@@ -161,20 +230,24 @@ function seg(path,a,b){if(a[2]<NEAR&&b[2]<NEAR)return;
   const p=S(a),q=S(b);path.moveTo(p[0],p[1]);path.lineTo(q[0],q[1])}
 function glow(path,col,a,w=1.2){ctx.strokeStyle=rgba(col,a*.28);ctx.lineWidth=w*3.5;ctx.stroke(path);ctx.strokeStyle=rgba(col,a);ctx.lineWidth=w;ctx.stroke(path)}
 
-/* lámina fina: silueta extruida 0.14 de grosor, flotando, con su sombra en el suelo */
-function slab(pts,x,z,y,ang,sc,col,alpha=1,white=0){const c=Math.cos(ang),s=Math.sin(ang),TH=.14;
-  const w=pts.map(([px,pz])=>[x+(px*c-pz*s)*sc,z+(px*s+pz*c)*sc]);
-  const top=w.map(([a,b])=>P(a,y+TH,b)),bot=w.map(([a,b])=>P(a,y,b)),sh=w.map(([a,b])=>P(a,.02,b));
-  if(top.some(v=>v[2]<NEAR)||sh.some(v=>v[2]<NEAR))return;
-  const T=top.map(S),B=bot.map(S),H=sh.map(S),poly=A=>{const p=new Path2D();A.forEach((v,i)=>i?p.lineTo(v[0],v[1]):p.moveTo(v[0],v[1]));p.closePath();return p};
-  ctx.globalCompositeOperation='source-over';ctx.fillStyle=`rgba(0,0,0,${.45*alpha})`;ctx.fill(poly(H));
-  const pb=poly(B),pt=poly(T),sides=new Path2D();for(let i=0;i<T.length;i++){sides.moveTo(B[i][0],B[i][1]);sides.lineTo(T[i][0],T[i][1])}
-  ctx.fillStyle=`rgba(3,4,12,${.9*alpha})`;ctx.fill(pb);ctx.fill(pt);
-  ctx.fillStyle=rgba(col,.22*alpha);ctx.fill(pt);
-  ctx.globalCompositeOperation='lighter';
-  glow(pb,col,.35*alpha,1);glow(sides,col,.3*alpha,.8);
-  const cc=white?[255,255,255]:col;glow(pt,cc,alpha,1.4);
-}
+/* píxeles vectoriales: cada píxel es una losa de 0.12 con cara superior brillante; se dibujan por lotes de color */
+let batch;
+function beginBatch(){batch={shadow:new Path2D(),cols:{}}}
+// el plano del sprite se inclina ~50° hacia la cámara para que el dibujo se lea bien, conservando el grosor
+const TILT=.85,TC=Math.cos(TILT),TS=Math.sin(TILT);
+function addSprite(grid,x,z,y,ang,px,alpha=1){const H=grid.length,Wd=grid[0].length,c=Math.cos(ang),s=Math.sin(ang),TH=.12,g=.035;
+  const W2=(lx,lz,top)=>{const dx=lx*c-lz*s,dz=lx*s+lz*c;return P(x+dx,y+dz*TS+(top?TH*TC:0),z+dz*TC-(top?TH*TS:0))};
+  for(let j=0;j<H;j++){const row=grid[j];for(let i=0;i<Wd;i++){const k=row[i];if(k==='.')continue;
+    const lx=(i-Wd/2)*px,lz=(H/2-j)*px,q=[[lx+g,lz-g],[lx+px-g,lz-g],[lx+px-g,lz-px+g],[lx+g,lz-px+g]];
+    const T=q.map(v=>W2(v[0],v[1],1));if(T.some(v=>v[2]<NEAR))continue;const B=q.map(v=>W2(v[0],v[1],0));
+    const key=k+(alpha<1?'a':''),b=batch.cols[key]||(batch.cols[key]={col:PAL[k],a:alpha,top:new Path2D(),bot:new Path2D()});
+    const add=(path,A)=>{A.forEach((v,n)=>{const p=S(v);n?path.lineTo(p[0],p[1]):path.moveTo(p[0],p[1])});path.closePath()};
+    add(b.top,T);add(b.bot,B)}}
+  const sh=[[-Wd/2*px*.8,0],[Wd/2*px*.8,0]].map(([lx])=>lx);const e1=P(x+sh[0]*c,.02,z+sh[0]*s),e2=P(x+sh[1]*c,.02,z+sh[1]*s);if(e1[2]>NEAR&&e2[2]>NEAR){const a1=S(e1),a2=S(e2),r=Math.max(2,Math.hypot(a2[0]-a1[0],a2[1]-a1[1])/2);batch.shadow.moveTo((a1[0]+a2[0])/2+r,(a1[1]+a2[1])/2);batch.shadow.ellipse((a1[0]+a2[0])/2,(a1[1]+a2[1])/2,r,r*.28,0,0,Math.PI*2)}}
+function flushBatch(){ctx.globalCompositeOperation='source-over';ctx.fillStyle='rgba(0,0,0,.45)';ctx.fill(batch.shadow);
+  for(const k in batch.cols){const b=batch.cols[k];ctx.fillStyle=`rgba(3,4,12,${.95*b.a})`;ctx.fill(b.bot);ctx.fillStyle=rgba(b.col,.3*b.a);ctx.fill(b.bot)}
+  for(const k in batch.cols){const b=batch.cols[k];ctx.fillStyle=`rgba(3,4,12,${.95*b.a})`;ctx.fill(b.top);ctx.fillStyle=rgba(b.col,.55*b.a);ctx.fill(b.top)}
+  ctx.globalCompositeOperation='lighter';for(const k in batch.cols){const b=batch.cols[k];glow(b.top,b.col,.95*b.a,1)}}
 
 /* ---------- estado ---------- */
 let st='menu',time=0,shake=0,score=0,wave=1,lives=3,best=0,extraGiven=false;
@@ -277,10 +350,10 @@ function draw(){const px=player?player.x:Math.sin(time*.5)*3;setCam(px*.35);
   // carriles laterales
   const rp=new Path2D();for(const x of[-XW-.6,XW+.6])seg(rp,P(x,.05,-10),P(x,.05,96));glow(rp,th.rail,.8,2);
   // objetos, de lejos a cerca
-  const L=[];
-  for(const e of enemies){const ty=ETYPES[e.t],f=Math.sin(e.flap)*.12;L.push({z:e.z,d:()=>slab(SHAPES[e.t](f),e.x,e.z,.55+(e.st==='dive'?.25:0),e.ang,e.t==='flag'?1.05:.9,ty.col,e.st==='in'&&e.ent>0?0:1)})}
-  if(player&&player.alive){const blink=player.inv>0&&Math.sin(time*30)>0;L.push({z:0,d:()=>slab(SHAPES.player,player.x,0,.55,0,1,PCOL,blink?.35:1)})}
-  L.sort((a,b)=>b.z-a.z).forEach(o=>o.d());
+  beginBatch();
+  for(const e of enemies){if(e.st==='in'&&e.ent>0)continue;const fr=SPR[e.t][Math.sin(e.flap)>0?0:1]||SPR[e.t][0];addSprite(fr,e.x,e.z,.55+(e.st==='dive'?.25:0),e.ang,.15)}
+  if(player&&player.alive){const blink=player.inv>0&&Math.sin(time*30)>0;addSprite(SPR.player[0],player.x,0,.55,0,.17,blink?.35:1)}
+  flushBatch();
   ctx.globalCompositeOperation='lighter';
   if(shot){const p=new Path2D();seg(p,P(shot.x,.7,shot.z-.8),P(shot.x,.7,shot.z+.4));glow(p,[255,255,255],1,2.2);glow(p,PCOL,.8,4)}
   if(ebul.length){const p=new Path2D();for(const b of ebul){const n=Math.hypot(b.vx,b.vz),ux=b.vx/n*.5,uz=b.vz/n*.5;seg(p,P(b.x-ux,.7,b.z-uz),P(b.x+ux,.7,b.z+uz))}glow(p,[255,90,120],1,2.4)}
