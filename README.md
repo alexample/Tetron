@@ -1,22 +1,23 @@
 # TETRON
 
-Tetris vectorial en 3D estilo Tron. Dos modos:
+Tetris vectorial en 3D estilo Tron, con modo arcade y modo clásico. Música y efectos con botones
+independientes, y tabla de récords online.
 
-- **Arcade**: tu pieza corre sola hacia muros con un hueco; túneles, cavidades, niebla, pilares.
-- **Clásico**: tetris de verdad a la carrera, con viento, drones, tormentas, basura y apagones.
+Web: https://alexample.github.io/Tetron/
 
-## Jugar
+## Subir o actualizar
 
-Abre la web publicada en GitHub Pages y, en el móvil, usa **Añadir a pantalla de inicio**.
-Funciona sin conexión después de la primera visita.
+1. Sube todos los archivos a la raíz del repositorio (Add file → Upload files → Commit changes).
+2. Settings → Pages → Deploy from a branch → `main` y `/ (root)` → Save (solo la primera vez).
+3. En cada actualización, cambia `VERSION` en `sw.js` (`tetron-v3`, `tetron-v4`…) para que los
+   móviles con el juego instalado descarguen la versión nueva.
 
-## Publicar en GitHub Pages
+## Récords online (Supabase, gratis)
 
-1. Sube todos los archivos de esta carpeta a la raíz de un repositorio.
-2. **Settings → Pages → Build and deployment → Source: Deploy from a branch**, rama `main`, carpeta `/ (root)`.
-3. La web queda en `https://TU-USUARIO.github.io/NOMBRE-DEL-REPO/`.
+1. Crea una cuenta en https://supabase.com y un proyecto nuevo (New project).
+2. Abre **SQL Editor**, pega el contenido de `supabase.sql` y pulsa **Run**.
+3. En **Project Settings → API** copia la *Project URL* y la clave pública
+   (*publishable* o *anon*). Nunca la *secret* ni la *service_role*.
+4. Pégalas en `config.js` y súbelo al repositorio.
 
-## Actualizar
-
-Sustituye `index.html` y cambia `VERSION` en `sw.js` (por ejemplo `tetron-v2`) para que los
-móviles que ya lo tienen instalado descarguen la versión nueva.
+Sin `config.js` rellenado, el juego funciona igual y guarda los récords solo en cada móvil.

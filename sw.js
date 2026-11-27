@@ -1,7 +1,7 @@
 // TETRON service worker: juego disponible sin conexión.
 // Cambia VERSION cada vez que subas una versión nueva del juego.
-const VERSION = 'tetron-v1';
-const SHELL = ['./', 'index.html', 'manifest.webmanifest',
+const VERSION = 'tetron-v2';
+const SHELL = ['./', 'index.html', 'config.js', 'manifest.webmanifest',
   'icon-192.png', 'icon-512.png', 'maskable-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -16,9 +16,9 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   // Página: primero la red (para recibir actualizaciones), si no hay conexión, la copia guardada.
-  if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).then(r => { const copy = r.clone(); caches.open(VERSION).then(c => c.put('index.html', copy)); return r; })
-      .catch(() => caches.match('index.html')));
+  if (req.mode === 'navigate' || url.pathname.endsWith('/config.js')) {
+    e.respondWith(fetch(req).then(r => { const copy = r.clone(); caches.open(VERSION).then(c => c.put(req.mode === 'navigate' ? 'index.html' : req, copy)); return r; })
+      .catch(() => caches.match(req.mode === 'navigate' ? 'index.html' : req)));
     return;
   }
   // Resto (iconos, fuente Orbitron de Google): primero la copia guardada.

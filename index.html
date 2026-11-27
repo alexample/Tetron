@@ -23,7 +23,7 @@
    LAYOUT: lienzo a sangre, marcador arriba, mandos táctiles abajo. */
 :root{color-scheme:dark;--ink:#dff6ff;--cy:#22e6ff;--mg:#ff2bd6}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overscroll-behavior:none;touch-action:none;background:#000;color:var(--ink);overflow:hidden;font:15px/1.4 Orbitron,system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overscroll-behavior:none;background:#000;color:var(--ink);overflow:hidden;font:15px/1.4 Orbitron,system-ui,sans-serif;user-select:none;-webkit-user-select:none}
 #c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
 #hud{position:fixed;top:0;left:0;right:0;display:flex;gap:16px;padding:10px 14px;pointer-events:none;align-items:flex-start}
 .stat span{display:block;font-size:10px;letter-spacing:.12em;color:#7fa8c9}
@@ -32,7 +32,7 @@ html,body{margin:0;height:100%;overscroll-behavior:none;touch-action:none;backgr
 .stat.lf b{color:var(--mg);text-shadow:0 0 8px var(--mg);letter-spacing:.1em}
 .nx{margin-left:auto;text-align:right}
 #nx{display:block;margin-top:2px}#mp{display:block;margin:6px 0 0 auto;border:1px solid #2a4a66;border-radius:4px;background:#000a}
-#mute{pointer-events:auto;background:none;border:1px solid #2a4a66;color:#7fa8c9;border-radius:6px;font:600 11px Orbitron,sans-serif;padding:6px 8px;min-height:32px;white-space:nowrap;cursor:pointer}
+.aud{display:flex;flex-direction:column;gap:6px}.aud button{pointer-events:auto;background:none;border:1px solid #2a4a66;color:#7fa8c9;border-radius:6px;font:600 11px Orbitron,sans-serif;padding:6px 8px;min-height:32px;white-space:nowrap;cursor:pointer}
 #pad{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:10px;padding:10px 10px calc(12px + env(safe-area-inset-bottom));touch-action:none}
 #pad button{width:62px;height:58px;border-radius:12px;border:1.5px solid #22e6ff88;background:#03101cc0;color:var(--cy);font:800 22px Orbitron,sans-serif;text-shadow:0 0 8px var(--cy);box-shadow:0 0 12px #22e6ff33 inset;touch-action:none;cursor:pointer}
 #pad button:active,#pad button.on{background:#0b3550d0;box-shadow:0 0 18px #22e6ff99 inset}
@@ -78,7 +78,7 @@ html,body{margin:0;height:100%;overscroll-behavior:none;touch-action:none;backgr
   <div class="stat"><span>NIVEL</span><b id="lv">1</b><i id="wv">MURO 1/5</i></div>
   <div class="stat lf"><span id="lfl">VIDAS</span><b id="lf">◆◆◆</b></div>
   <div class="stat nx"><span>SIGUIENTE</span><canvas id="nx" width="72" height="40"></canvas><canvas id="mp" width="64" height="104" hidden aria-label="Mapa de la pila"></canvas></div>
-  <button id="mute" aria-label="Sonido">SON ON</button>
+  <div class="aud"><button id="bMus" aria-label="Música">MÚSICA ON</button><button id="bSfx" aria-label="Efectos de sonido">EFECTOS ON</button></div>
 </div>
 <div id="lvl"><small id="lvn">NIVEL 1</small><h2 id="lvt">CALENTAMIENTO</h2><p id="lvd"></p></div>
 <div id="msg"></div>
@@ -92,6 +92,8 @@ html,body{margin:0;height:100%;overscroll-behavior:none;touch-action:none;backgr
 <div class="ov show" id="menu"><div class="box">
   <h1>TETRON</h1>
   <div class="tabs" role="group" aria-label="Modo de juego"><button id="mA" aria-pressed="true">ARCADE</button><button id="mC" aria-pressed="false">CLÁSICO</button></div>
+  <button class="go" id="play" style="margin:6px 0 4px">JUGAR</button>
+  <table class="recs" id="recMenu"></table>
   <div id="descC" hidden><p>Tetris de verdad, a la carrera. Delante tienes tu pila de bloques: la pieza se acopla donde toque, como en el tetris normal. La pila pasa y la siguiente vuelve a aparecer igual, con tu pieza ya incorporada.</p>
   <p>Completa filas de lado a lado para borrarlas. Cada 8 líneas sube el nivel y llega un peligro nuevo: viento, drones, tormentas que bloquean el control, filas de basura y apagones. Si la pila crece hasta 16 filas, fin. Sin túneles.</p></div>
   <div id="descA">
@@ -107,19 +109,19 @@ html,body{margin:0;height:100%;overscroll-behavior:none;touch-action:none;backgr
     <b>TÁCTIL</b><span>toca: girar · desliza lados: mover · arrastra abajo: vista elevada (vuelve al soltar) · arrastra arriba: turbo</span>
     <b>P</b><span>pausa</span>
   </div>
-  <table class="recs" id="recMenu"></table>
-  <button class="go" id="play">JUGAR</button>
 </div></div>
 <div class="ov" id="over"><div class="box">
   <h1 style="font-size:clamp(36px,10vw,64px)">FIN DE CICLO</h1>
   <p id="fl"></p><div class="big" id="fs">0</div>
-  <p id="rec"></p>
-  <div id="nameBox"><input id="nm" maxlength="8" placeholder="TU NOMBRE" aria-label="Tu nombre para el récord" autocomplete="off"><button class="go" id="saveRec">GUARDAR</button></div>
+  <p id="rec"></p><p style="font-size:13px;margin:0;color:#7fa8c9">Si no pones nombre, se guarda con la fecha.</p>
+  <div id="nameBox"><input id="nm" maxlength="10" placeholder="NOMBRE (opcional)" aria-label="Tu nombre para el récord" autocomplete="off"><button class="go" id="saveRec">GUARDAR</button></div>
+  <p id="onl" style="font-size:13px;margin:6px 0 0;color:#7fa8c9"></p>
   <table class="recs" id="recOver"></table>
   <button class="go" id="cont">SEGUIR EN NIVEL <span id="cl">1</span></button><br><button class="go" id="again" style="background:none;color:var(--cy);box-shadow:none;border:1.5px solid var(--cy)">DESDE EL NIVEL 1</button><br><button class="go" id="toMenu" style="background:none;color:#9fc0da;box-shadow:none;border:1.5px solid #2a4a66">MENÚ</button>
 </div></div>
 <div class="ov" id="pause"><div class="box"><h1 style="font-size:48px">PAUSA</h1><button class="go" id="resume">SEGUIR</button></div></div>
 
+<script src="config.js"></script>
 <script>
 {
 const W=10,NEAR=0.35,WPL=5,NT=40,RC=NT/(2*Math.PI);
@@ -169,7 +171,7 @@ addEventListener('resize',resize);resize();
 /* ---------- estado ---------- */
 let st='menu',piece,nextT,wall=null,blk=[],bset=new Set(),movers=[],zones=[],pits=[];
 let score=0,level=1,lives=3,wInL=0,streak=0,turbo=false,turboDist=0,timer=0;
-let lift=0,liftTouch=0,liftKey=0,liftWheel=0,wheelT=0,wheelTurbo=0;
+let restT=0,lift=0,liftTouch=0,liftKey=0,liftWheel=0,wheelT=0,wheelTurbo=0;
 let parts=[],pops=[],trail=[],camU=W/2,camA=0,tfS=0,shake=0,time=0,best=0,flash=0,reveal=0,sinkP=0;
 let mode='arcade',board=[],lines=0,stackSink=0,stackRise=0,danger=false,oldBlk=[],oldSet=new Set(),jump=null,jumpY=0;const MAXH=16,LPL=8;
 let hz={windT:0,windDir:1,windAcc:0,windNext:6,stormT:0,stormNext:14,blackT:0,blackNext:12,bolt:0},drones=[],locked=0;
@@ -212,7 +214,7 @@ function M(u,h,z){const q=zoneAt(z);let x=u,y=h;
 
 function spawn(z){const t=nextT;nextT=bag();const[w]=dims(ROT[t][0]);let x=Math.floor((W-w)/2);
   if(piece){const oc=piece.xv+dims(cells())[0]/2;x=Math.round(oc-w/2);if(!zoneAt(z))x=Math.max(0,Math.min(W-w,x))}
-  piece={t,rot:0,x,xv:piece?piece.xv:x,z};turboDist=0;drawNext();hud()}
+  piece={t,rot:0,x,xv:piece?piece.xv:x,z};restT=0;turboDist=0;drawNext();hud()}
 
 function genClassic(){
   blk=[];bset=new Set();movers=[];pits=[];zones=[];
@@ -372,7 +374,7 @@ function update(dt){
     const sg=sig(cells());
     for(const p of pits)if(piece.z<p.z&&nz>=p.z&&p.sg===sg&&mod(piece.x,p.n)===p.x){
       piece.z=p.z;st='sink';timer=.6;sinkP=0;p.hit=true;award(150*level,'ENCAJE',COL[piece.t]);break}
-    if(st==='play'){if(nz>=sz){piece.z=sz;contact()}else piece.z=nz}
+    if(st==='play'){if(nz>=sz){piece.z=sz;restT+=dt;if(restT>=(turbo||wheelTurbo>0?.12:mode==='classic'?.5:.35))contact()}else{piece.z=nz;restT=0}}
     hum(v);
   }else if(st==='sink'){timer-=dt;sinkP=Math.min(1,sinkP+dt*2.2);if(timer<=0){
       const p=pits.find(p=>p.hit);if(p)explodeCells(p.cells,RGB[piece.t],10);explodeAll(th.wall);nextStage()}}
@@ -481,7 +483,7 @@ function drawScene(){
   if(wall&&wall.h>0){const fa=.12*wall.h;for(const[c,z]of wall.fake)L.push({x:c+.03,y:0,z:z+.03,sx:.94,sy:1*wall.h+.02,sz:.94,col:wc,fa,ea:.85*wall.h,skip:[0,solid(c,z-1),solid(c,z+1),solid(c-1,z),solid(c+1,z)]})}
   for(const m of movers)L.push({x:m.cv+.1,y:0,z:m.z+.1,sx:.8,sy:1.3+.15*Math.sin(time*10),sz:.8,col:th.post,fa:.3,ea:1});
   if(mode==='classic')for(const d of drones)L.push({x:d.u+.08,y:.15+.1*Math.sin(time*6+d.z),z:d.z+.08,sx:.84,sy:.7,sz:.84,col:[255,70,110],fa:.35,ea:1});
-  if(piece&&mode==='classic'&&st!=='crash'&&st!=='lock'&&st!=='hit'){for(const[dx,dz]of cells())L.push({x:piece.xv+dx+.03,y:jumpY,z:piece.z+dz+.03,sx:.94,sy:1,sz:.94,col:RGB[piece.t],fa:.3,ea:1})}
+  if(piece&&mode==='classic'&&st!=='crash'&&st!=='lock'&&st!=='hit'){{const rb=restT>0?.5+.5*Math.sin(time*40):0;for(const[dx,dz]of cells())L.push({x:piece.xv+dx+.03,y:jumpY,z:piece.z+dz+.03,sx:.94,sy:1,sz:.94,col:rb>.5?[255,255,255]:RGB[piece.t],fa:.3,ea:1})}}
   else if(piece&&st!=='crash'&&st!=='lock'){const hov=st==='play'?.06+.04*Math.sin(time*8):st==='sink'?-sinkP*.95:0,col=(st==='dock'&&flash>.5)||(st==='sink'&&sinkP>.8)?[255,255,255]:RGB[piece.t];
     for(const[dx,dz]of cells())L.push({x:piece.xv+dx+.05,y:hov,z:piece.z+dz+.05,sx:.9,sy:.85,sz:.9,col,fa:.3,ea:1})}
   for(const o of L){const m=M(o.x+o.sx/2,o.y+o.sy/2,o.z+o.sz/2);o.d=(m[0]-eye[0])**2+(m[1]-eye[1])**2+(m[2]-eye[2])**2}
@@ -520,33 +522,73 @@ function drawNext(){const c=$('nx'),x=c.getContext('2d');x.clearRect(0,0,72,40);
   x.strokeStyle=COL[nextT];x.shadowColor=COL[nextT];x.shadowBlur=8;x.lineWidth=1.5;x.fillStyle=COL[nextT]+'33';
   for(const[dx,dz]of cs){x.fillRect(o[0]+dx*s+1,o[1]+(h-1-dz)*s+1,s-2,s-2);x.strokeRect(o[0]+dx*s+1,o[1]+(h-1-dz)*s+1,s-2,s-2)}}
 let msgT;function say(t,c){const m=$('msg');m.textContent=t;m.style.color=c;m.style.textShadow=`0 0 12px ${c},0 0 30px ${c}`;m.classList.add('show');clearTimeout(msgT);msgT=setTimeout(()=>m.classList.remove('show'),800)}
-function renderRecs(el,hl){el.textContent='';if(!recs.length){el.style.display='none';return}el.style.display='';
-  const cap=document.createElement('caption');cap.textContent='RÉCORDS';el.appendChild(cap);
-  recs.forEach((r,i)=>{const tr=document.createElement('tr');if(i===hl)tr.className='me';
+const ONL=(window.TETRON_ONLINE&&window.TETRON_ONLINE.url&&window.TETRON_ONLINE.key)?window.TETRON_ONLINE:null;
+let onl={arcade:null,classic:null},saved=false,lastSaved=null;
+const hdrs=()=>{const h={apikey:ONL.key,'Content-Type':'application/json'};if(/^eyJ/.test(ONL.key))h.Authorization='Bearer '+ONL.key;return h};
+const base=()=>ONL.url.replace(/\/+$/,'')+'/rest/v1/scores';
+async function fetchOnline(m){if(!ONL)return null;try{const r=await fetch(base()+'?select=name,score,level,extra,start_level&mode=eq.'+m+'&order=score.desc&limit=10',{headers:hdrs()});
+  if(!r.ok)throw 0;const j=await r.json();onl[m]=j.map(o=>({n:String(o.name),s:+o.score,l:+o.level,k:+o.extra,f:+o.start_level}));return onl[m]}catch(e){return null}}
+async function sendOnline(rec){if(!ONL)return false;try{const r=await fetch(base(),{method:'POST',headers:{...hdrs(),Prefer:'return=minimal'},
+  body:JSON.stringify({mode,name:rec.n,score:rec.s,level:rec.l,extra:rec.k,start_level:rec.f})});return r.ok}catch(e){return false}}
+function renderRecs(el,hl,list,title){list=list||recs;el.textContent='';if(!list.length&&!title){el.style.display='none';return}el.style.display='';
+  const cap=document.createElement('caption');cap.textContent=title||'RÉCORDS';el.appendChild(cap);
+  if(!list.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=5;td.className='sub';td.textContent='Todavía no hay récords. ¡Sé el primero!';tr.appendChild(td);el.appendChild(tr)}
+  list.forEach((r,i)=>{const tr=document.createElement('tr');if(i===hl)tr.className='me';
     const cells=[(i+1)+'.',r.n||'---','NV '+r.l+(r.f>1?' (desde '+r.f+')':''),mode==='classic'?(r.k||0)+' lín':'x'+(r.k||0),r.s];
     cells.forEach((v,j)=>{const td=document.createElement('td');td.textContent=v;if(j===4)td.className='n';if(j===2||j===3)td.classList.add('sub');tr.appendChild(td)});el.appendChild(tr)})}
+function showRecs(el,hl){const m=mode;
+  if(!ONL){renderRecs(el,hl);return}
+  renderRecs(el,-1,onl[m]||[],onl[m]?'RÉCORDS ONLINE':'RÉCORDS ONLINE · CARGANDO…');
+  fetchOnline(m).then(list=>{if(m!==mode)return;if(list){let h=-1;if(lastSaved&&lastSaved.m===m)h=list.findIndex(r=>r.n===lastSaved.n&&r.s===lastSaved.s);renderRecs(el,h,list,'RÉCORDS ONLINE')}
+    else renderRecs(el,hl,recs,'RÉCORDS · SIN CONEXIÓN (ESTE MÓVIL)')})}
 const qualifies=s=>s>0&&(recs.length<5||s>recs[recs.length-1].s);
-function saveRec(){const n=($('nm').value.trim().toUpperCase()||'---').slice(0,8);try{localStorage.setItem('tetron_name',n)}catch(e){}
-  const r={n,s:score,l:level,k:mode==='classic'?lines:maxStreak,f:startL};recs.push(r);recs.sort((a,b)=>b.s-a.s);recs=recs.slice(0,5);myRec=recs.indexOf(r);
-  try{localStorage.setItem('tetron_recs'+(mode==='classic'?'_c':''),JSON.stringify(recs))}catch(e){}
-  $('nameBox').classList.remove('show');renderRecs($('recOver'),myRec);renderRecs($('recMenu'),-1)}
+const dstr=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return p(d.getDate())+'/'+p(d.getMonth()+1)+' '+p(d.getHours())+':'+p(d.getMinutes())};
+function saveRec(){if(saved||!$('nameBox').classList.contains('show'))return;saved=true;
+  const typed=$('nm').value.trim().toUpperCase().slice(0,10);if(typed)try{localStorage.setItem('tetron_name',typed)}catch(e){}
+  const r={n:typed||dstr(),s:score,l:level,k:mode==='classic'?lines:maxStreak,f:startL};
+  if(qualifies(score)){recs.push(r);recs.sort((a,b)=>b.s-a.s);recs=recs.slice(0,5);myRec=recs.indexOf(r);try{localStorage.setItem('tetron_recs'+(mode==='classic'?'_c':''),JSON.stringify(recs))}catch(e){}}
+  $('nameBox').classList.remove('show');lastSaved={m:mode,n:r.n,s:r.s};
+  if(ONL){$('onl').textContent='Enviando a la tabla online…';sendOnline(r).then(ok=>{$('onl').textContent=ok?'Guardado en la tabla online ✓':'Sin conexión: guardado solo en este móvil.';showRecs($('recOver'),myRec)})}
+  else{$('onl').textContent='Guardado en este móvil ✓';renderRecs($('recOver'),myRec)}}
 function gameOver(){st='over';const nb=score>best&&score>0;if(score>best){best=score;try{localStorage.setItem('tetron_best'+(mode==='classic'?'_c':''),best)}catch(e){}}
   $('fl').textContent=mode==='classic'?'Clásico · nivel '+level+' · '+lines+' líneas':'Llegaste al nivel '+level+(level<=SECT.length?' · '+SECT[level-1][0]:'')+' · mejor racha x'+maxStreak;
-  $('fs').textContent=score;$('rec').textContent=nb?'¡Nuevo récord!':qualifies(score)?'¡Entras en la tabla de récords!':'Récord: '+best;
-  if(qualifies(score)){$('nameBox').classList.add('show');try{$('nm').value=localStorage.getItem('tetron_name')||''}catch(e){}}else $('nameBox').classList.remove('show');
-  renderRecs($('recOver'),-1);$('cl').textContent=level;$('cont').style.display=level>1&&mode==='arcade'?'':'none';$('again').textContent=mode==='classic'?'OTRA PARTIDA':'DESDE EL NIVEL 1';$('over').classList.add('show');hum(0)}
+  $('fs').textContent=score;$('rec').textContent=nb?'¡Nuevo récord personal!':'Tu récord: '+best;
+  saved=false;myRec=-1;$('onl').textContent='';if(score>0&&(ONL||qualifies(score))){$('nameBox').classList.add('show');try{$('nm').value=localStorage.getItem('tetron_name')||''}catch(e){}}else $('nameBox').classList.remove('show');
+  showRecs($('recOver'),-1);$('cl').textContent=level;$('cont').style.display=level>1&&mode==='arcade'?'':'none';$('again').textContent=mode==='classic'?'OTRA PARTIDA':'DESDE EL NIVEL 1';$('over').classList.add('show');hum(0)}
 function pause(on){if(on&&st==='play'){st='pause';$('pause').classList.add('show');hum(0)}else if(!on&&st==='pause'){st='play';$('pause').classList.remove('show')}}
 
 /* ---------- audio ---------- */
-let AC,humO,humG,muted=false;
+let AC,humO,humG,musG,musTimer=null,musStep=0,musNext=0,NBUF=null,sfxOn=true,musOn=true;
+try{sfxOn=localStorage.getItem('tetron_sfx')!=='0';musOn=localStorage.getItem('tetron_mus')!=='0'}catch(e){}
 function audioStart(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();humO=AC.createOscillator();humO.type='sawtooth';const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=300;
-  humG=AC.createGain();humG.gain.value=0;humO.connect(f).connect(humG).connect(AC.destination);humO.start()}AC.resume()}catch(e){}}
-function snd(f,d,type='square',v=.05,f2){if(!AC||muted)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);
+  humG=AC.createGain();humG.gain.value=0;humO.connect(f).connect(humG).connect(AC.destination);humO.start();
+  musG=AC.createGain();musG.gain.value=0;musG.connect(AC.destination);musNext=AC.currentTime+.1;musTimer=setInterval(musSched,40)}AC.resume()}catch(e){}}
+function snd(f,d,type='square',v=.05,f2){if(!AC||!sfxOn)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);
   if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02)}
-function noise(){if(!AC||muted)return;const n=AC.sampleRate*.5,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n)**2;
-  const s=AC.createBufferSource(),g=AC.createGain();g.gain.value=.25;s.buffer=b;s.connect(g).connect(AC.destination);s.start();snd(160,.5,'sawtooth',.08,40)}
-function hum(v){if(!humG)return;humG.gain.setTargetAtTime(muted||!v?0:.035,AC.currentTime,.05);humO.frequency.setTargetAtTime(40+v*3.5,AC.currentTime,.1)}
-$('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'SON OFF':'SON ON';if(muted)hum(0)};
+const nbuf=()=>{if(!NBUF){const n=AC.sampleRate*.5;NBUF=AC.createBuffer(1,n,AC.sampleRate);const d=NBUF.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1}return NBUF};
+function noise(){if(!AC||!sfxOn)return;const s=AC.createBufferSource(),g=AC.createGain(),t=AC.currentTime;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.5);s.buffer=nbuf();s.connect(g).connect(AC.destination);s.start();s.stop(t+.5);snd(160,.5,'sawtooth',.08,40)}
+function hum(v){if(!humG)return;humG.gain.setTargetAtTime(!sfxOn||!v?0:.03,AC.currentTime,.05);humO.frequency.setTargetAtTime(40+v*3.5,AC.currentTime,.1)}
+// música synthwave generada: La menor, progresión Am–F–C–G; cada sector cambia de tono y acelera
+const PROG=[[57,60,64],[53,57,60],[48,52,55],[55,59,62]],KEYS=[0,3,-2,5,2,-4,7],mtf=m=>440*2**((m-69)/12);
+const playing=()=>['play','dock','lock','jump','sink','hit','crash'].includes(st);
+function musSched(){if(!AC)return;const on=musOn&&playing();musG.gain.setTargetAtTime(on?.12:0,AC.currentTime,on?.4:.15);
+  if(!on){musNext=Math.max(musNext,AC.currentTime+.05);return}
+  const bpm=104+Math.min(level,10)*3+(mode==='arcade'?6:0),sp=60/bpm/4;
+  while(musNext<AC.currentTime+.2){mstep(musStep,musNext,sp);musNext+=sp;musStep++}}
+function mtone(f,t,d,type,v,cut,att=.005){const o=AC.createOscillator(),g=AC.createGain(),fl=AC.createBiquadFilter();o.type=type;o.frequency.value=f;fl.type='lowpass';fl.frequency.value=cut;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+att);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(fl).connect(g).connect(musG);o.start(t);o.stop(t+d+.05)}
+function mnoise(t,d,v,ft,ff){const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=nbuf();f.type=ft;f.frequency.value=ff;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(f).connect(g).connect(musG);s.start(t);s.stop(t+d+.02)}
+function mstep(i,t,sp){const s=i%16,bar=Math.floor(i/16)%4,tr=KEYS[(level-1)%7],ch=PROG[bar].map(n=>n+tr);
+  if(s%2===0)mtone(mtf(ch[0]-24+(s%4===2?12:0)),t,sp*1.8,'sawtooth',.2,600);
+  const ar=[0,1,2,1,2,1,0,2][s%8];if(mode==='arcade'||s%2===0)mtone(mtf(ch[ar]+12),t,sp*.9,'square',.045,2200);
+  if(s===0)ch.forEach(n=>mtone(mtf(n),t,sp*16,'triangle',.04,1400,.5));
+  if(s%4===0){const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(42,t+.12);g.gain.setValueAtTime(.55,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);o.connect(g).connect(musG);o.start(t);o.stop(t+.24)}
+  if(s===4||s===12)mnoise(t,.16,.22,'bandpass',1800);
+  if(s%2===1)mnoise(t,.04,.07,'highpass',7000)}
+function audUI(){$('bMus').textContent='MÚSICA '+(musOn?'ON':'OFF');$('bSfx').textContent='EFECTOS '+(sfxOn?'ON':'OFF');$('bMus').setAttribute('aria-pressed',musOn);$('bSfx').setAttribute('aria-pressed',sfxOn)}
+$('bMus').onclick=()=>{musOn=!musOn;try{localStorage.setItem('tetron_mus',musOn?'1':'0')}catch(e){}audUI();audioStart()};
+$('bSfx').onclick=()=>{sfxOn=!sfxOn;try{localStorage.setItem('tetron_sfx',sfxOn?'1':'0')}catch(e){}audUI();if(!sfxOn)hum(0);audioStart()};
+audUI();
 
 /* ---------- input ---------- */
 const act={L:()=>move(-1),R:()=>move(1),RR:()=>rotate(1),RL:()=>rotate(-1)};
@@ -573,11 +615,11 @@ cv.addEventListener('pointerup',tEnd);cv.addEventListener('pointercancel',()=>{t
 cv.addEventListener('wheel',e=>{e.preventDefault();if(e.deltaY>0){liftWheel=Math.min(1,liftWheel+e.deltaY*.006);wheelT=.45}
   else if(e.deltaY<0){wheelTurbo=.35;liftWheel=0}},{passive:false});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)});
-function start(L){$('menu').classList.remove('show');$('over').classList.remove('show');newGame(L>1?L:1)}
+function start(L){if(st==='over')saveRec();$('menu').classList.remove('show');$('over').classList.remove('show');newGame(L>1?L:1)}
 function setMode(m){mode=m;$('mA').setAttribute('aria-pressed',m==='arcade');$('mC').setAttribute('aria-pressed',m==='classic');$('descA').hidden=m!=='arcade';$('descC').hidden=m!=='classic';
-  try{localStorage.setItem('tetron_mode',m)}catch(e){}loadRecs();renderRecs($('recMenu'),-1);hud()}
+  try{localStorage.setItem('tetron_mode',m)}catch(e){}loadRecs();showRecs($('recMenu'),-1);hud()}
 $('mA').onclick=()=>setMode('arcade');$('mC').onclick=()=>setMode('classic');try{if(localStorage.getItem('tetron_mode')==='classic')setMode('classic')}catch(e){}
-$('play').onclick=()=>start(1);$('toMenu').onclick=()=>{$('over').classList.remove('show');$('menu').classList.add('show');st='menu';renderRecs($('recMenu'),-1)};$('again').onclick=()=>start(1);$('cont').onclick=()=>start(level);$('resume').onclick=()=>pause(false);$('saveRec').onclick=saveRec;renderRecs($('recMenu'),-1);hud();
+$('play').onclick=()=>start(1);$('toMenu').onclick=()=>{saveRec();$('over').classList.remove('show');$('menu').classList.add('show');st='menu';showRecs($('recMenu'),-1)};$('again').onclick=()=>start(1);$('cont').onclick=()=>start(level);$('resume').onclick=()=>pause(false);$('saveRec').onclick=saveRec;showRecs($('recMenu'),-1);hud();
 
 /* ---------- bucle ---------- */
 let lt=performance.now();
