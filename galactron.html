@@ -31,10 +31,22 @@ html,body{margin:0;height:100%;background:#000;color:var(--ink);overflow:hidden;
 .stat.lf b{color:var(--mg);text-shadow:0 0 8px var(--mg);letter-spacing:.1em}
 .aud{margin-left:auto;display:flex;flex-direction:column;gap:6px}
 .aud button{pointer-events:auto;background:none;border:1px solid #2a4a66;color:#7fa8c9;border-radius:6px;font:600 11px Orbitron,sans-serif;padding:6px 8px;min-height:32px;white-space:nowrap;cursor:pointer}
-#pad{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:12px;padding:10px 10px calc(12px + env(safe-area-inset-bottom));touch-action:none}
-#pad button{width:72px;height:60px;border-radius:12px;border:1.5px solid #22e6ff88;background:#03101cc0;color:var(--cy);font:800 22px Orbitron,sans-serif;text-shadow:0 0 8px var(--cy);box-shadow:0 0 12px #22e6ff33 inset;touch-action:none;cursor:pointer}
-#pad button.on{background:#0b3550d0;box-shadow:0 0 18px #22e6ff99 inset}
-#pad .fire{width:110px;color:#ffe23a;border-color:#ffe23a88;text-shadow:0 0 8px #ffb300;font-size:16px;letter-spacing:.1em}
+#pad{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(96vw,500px);height:104px;display:flex;align-items:stretch;gap:5px;touch-action:none;opacity:.82;filter:drop-shadow(0 0 14px #22e6ff55)}
+#pad button{position:relative;flex:1;min-width:0;display:flex;align-items:center;justify-content:center;border:2px solid #22e6ffa0;color:#22e6ff;cursor:pointer;touch-action:none;
+  background:linear-gradient(180deg,#22e6ff33 0%,#03101c66 55%,#22e6ff22 100%);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
+  box-shadow:inset 0 2px 0 #ffffff40,inset 0 -10px 24px #22e6ff22;transition:transform .06s,background .06s}
+#pad button svg{width:42%;max-width:46px;height:auto;filter:drop-shadow(0 0 6px currentColor);pointer-events:none}
+#pad .l{border-radius:52px 10px 10px 52px}
+#pad .r{border-radius:10px 52px 52px 10px}
+#pad .fire{flex:1.35;margin-top:-16px;border-radius:30px 30px 18px 18px/40px 40px 18px 18px;border-color:#ffe23ab0;color:#ffe23a;flex-direction:column;gap:2px;
+  background:radial-gradient(ellipse at 50% 30%,#ffe23a40,#1a120366 60%,#ffb30022);box-shadow:inset 0 2px 0 #ffffff50,inset 0 -12px 26px #ffb30030,0 0 18px #ffb30044}
+#pad .fire svg{width:40px}
+#pad .fire b{font:800 13px Orbitron,sans-serif;letter-spacing:.22em;text-shadow:0 0 8px #ffb300}
+#pad button.on{transform:scale(.95);background:linear-gradient(180deg,#22e6ff88,#0b355099);box-shadow:inset 0 0 26px #22e6ffaa}
+#pad .fire.on{background:radial-gradient(ellipse at 50% 40%,#ffe23aaa,#3a2a0399)}
+#kbd{display:none;position:fixed;left:0;right:0;bottom:14px;text-align:center;font:600 12px Orbitron,sans-serif;letter-spacing:.14em;color:#7fa8c9;pointer-events:none}
+#kbd kbd{display:inline-block;border:1.5px solid #2a4a66;border-radius:6px;padding:3px 8px;margin:0 3px;color:#dff6ff;font:inherit;background:#03101c99}
+@media (hover:hover) and (pointer:fine){#pad{display:none}#kbd{display:block}}
 #msg{position:fixed;left:0;right:0;top:30%;text-align:center;font-weight:800;font-size:clamp(26px,7vw,52px);letter-spacing:.08em;pointer-events:none;opacity:0;transition:opacity .2s}
 #msg.show,#lvl.show{opacity:1}
 #lvl{position:fixed;left:0;right:0;top:58%;text-align:center;pointer-events:none;opacity:0;transition:opacity .35s;padding:0 16px}
@@ -78,10 +90,11 @@ html,body{margin:0;height:100%;background:#000;color:var(--ink);overflow:hidden;
 <div id="lvl"><small id="lvn">OLEADA 1</small><h2 id="lvt">ENJAMBRE</h2><p id="lvd"></p></div>
 <div id="msg"></div>
 <div id="pad">
-  <button data-a="L" aria-label="Izquierda">◀</button>
-  <button data-a="F" class="fire" aria-label="Disparar">FUEGO</button>
-  <button data-a="R" aria-label="Derecha">▶</button>
+  <button data-a="L" class="l" aria-label="Izquierda"><svg viewBox="0 0 40 40"><path d="M26 6 L10 20 L26 34" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button data-a="F" class="fire" aria-label="Disparar"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="12" fill="none" stroke="currentColor" stroke-width="3"/><path d="M20 2v10M20 28v10M2 20h10M28 20h10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="20" r="3" fill="currentColor"/></svg><b>FUEGO</b></button>
+  <button data-a="R" class="r" aria-label="Derecha"><svg viewBox="0 0 40 40"><path d="M14 6 L30 20 L14 34" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 </div>
+<div id="kbd"><kbd>←</kbd><kbd>→</kbd> MOVER &nbsp; <kbd>ESPACIO</kbd> DISPARAR &nbsp; <kbd>P</kbd> PAUSA</div>
 <div class="ov show" id="menu"><div class="box">
   <h1>GALACTRON</h1>
   <button class="go" id="play" style="margin:6px 0 4px">JUGAR</button>
@@ -91,7 +104,7 @@ html,body{margin:0;height:100%;background:#000;color:var(--ink);overflow:hidden;
   <div class="legend"><span style="--c:#3b7bff">Dron 30</span><span style="--c:#c45bff">Caza 40</span><span style="--c:#ff3b5c">Escolta 50</span><span style="--c:#ffe23a">Nodriza 60–800</span></div>
   <div class="keys">
     <b>◀ ▶ · A D</b><span>mover la nave</span>
-    <b>FUEGO · ESPACIO</b><span>disparar: una bala por pulsación</span>
+    <b>FUEGO · ESPACIO · W · ↑</b><span>disparar: una bala por pulsación</span>
     <b>TÁCTIL</b><span>desliza hacia arriba para disparar; arrastra a los lados para moverte</span>
     <b>RUEDA</b><span>girar hacia arriba: disparar</span>
     <b>P</b><span>pausa</span>
@@ -230,7 +243,7 @@ function setCam(){const cu=player?camU:Math.sin(time*.5)*3*(1-TB),A=cu/RT*TB,L=(
   F=nrm([tg[0]-eye[0],tg[1]-eye[1],tg[2]-eye[2]]);R=nrm(cross(up,F));U=cross(F,R)}
 // encuadre automático para pista plana y para túnel; se mezclan con TB
 function fitFor(tb){const sh=shake,t0=TB,c0=camU,pl=player;shake=0;TB=tb;camU=0;player=player||{x:0};setCam();const k=v=>-v[1]/v[2];
-  const kp=k(P(0,0,-1.2)),kt=tb?k(P(CT/2,0,ZTOP-3)):k(P(0,0,ZTOP+2.5)),yt=Math.max(78,ch*.13),yp=ch-118,f=Math.min((yp-yt)/(kp-kt),cw*1.08);
+  const kp=k(P(0,0,-1.2)),kt=tb?k(P(CT/2,0,ZTOP-3)):k(P(0,0,ZTOP+2.5)),yt=Math.max(78,ch*.13),yp=ch-(matchMedia('(hover:hover) and (pointer:fine)').matches?70:150),f=Math.min((yp-yt)/(kp-kt),cw*1.08);
   shake=sh;TB=t0;camU=c0;player=pl;return{foc:f,oy:(yt+yp)/2-(kt+kp)/2*f}}
 function fit(){fitF=fitFor(0);fitT=fitFor(1);applyFit()}
 function applyFit(){if(!fitF)return;foc=fitF.foc+(fitT.foc-fitF.foc)*TB;oy=fitF.oy+(fitT.oy-fitF.oy)*TB}
