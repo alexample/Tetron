@@ -92,7 +92,7 @@ html,body{margin:0;height:100%;background:#000;color:var(--ink);overflow:hidden;
   <div class="keys">
     <b>◀ ▶ · A D</b><span>mover la nave</span>
     <b>FUEGO · ESPACIO</b><span>disparar: una bala por pulsación</span>
-    <b>TÁCTIL</b><span>desliza un poco hacia arriba para disparar; arrastra a los lados para moverte</span>
+    <b>TÁCTIL</b><span>desliza hacia arriba para disparar; arrastra a los lados para moverte</span>
     <b>RUEDA</b><span>girar hacia arriba: disparar</span>
     <b>P</b><span>pausa</span>
   </div>
@@ -438,9 +438,9 @@ document.querySelectorAll('#pad button').forEach(b=>{const a=b.dataset.a;
 let tp=null;
 const flicks={};
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);flicks[e.pointerId]=e.clientY;if(!tp)tp={id:e.pointerId,sx:e.clientX,px:player?player.x:0}});
-cv.addEventListener('pointermove',e=>{const a=flicks[e.pointerId];if(a!=null){if(e.clientY<a-16){fire();flicks[e.pointerId]=e.clientY}else if(e.clientY>a)flicks[e.pointerId]=e.clientY}
+cv.addEventListener('pointermove',e=>{const a=flicks[e.pointerId];if(a!=null){if(e.clientY<a-45){fire();flicks[e.pointerId]=e.clientY}else if(e.clientY>a)flicks[e.pointerId]=e.clientY}
   if(!tp||e.pointerId!==tp.id||!player)return;if(Math.abs(e.clientX-tp.sx)>6)touchX=clamp(tp.px+(e.clientX-tp.sx)/cw*XW*2.4,-XW,XW)});
-let wheelAcc=0;cv.addEventListener('wheel',e=>{e.preventDefault();if(e.deltaY<0){wheelAcc+=-e.deltaY;if(wheelAcc>25){wheelAcc=0;fire()}}else wheelAcc=0},{passive:false});
+let wheelAcc=0;cv.addEventListener('wheel',e=>{e.preventDefault();if(e.deltaY<0){wheelAcc+=-e.deltaY;if(wheelAcc>90){wheelAcc=-120;fire()}}else wheelAcc=0},{passive:false});
 const tEnd=e=>{delete flicks[e.pointerId];if(tp&&e.pointerId===tp.id){tp=null;touchX=null}};cv.addEventListener('pointerup',tEnd);cv.addEventListener('pointercancel',tEnd);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)});
 function start(){if(st==='over')saveRec();$('menu').classList.remove('show');$('over').classList.remove('show');beatShown=false;newGame();hud()}
