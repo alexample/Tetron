@@ -259,7 +259,7 @@ try{best=Math.max(+localStorage.getItem('galactron_best')||0,recs[0]?recs[0].s:0
 const LAYOUT=[['flag',[3,6]],['escort',[2,3,4,5,6,7]],['fighter',[1,2,3,4,5,6,7,8]],['drone',[0,1,2,3,4,5,6,7,8,9]],['drone',[0,1,2,3,4,5,6,7,8,9]],['drone',[0,1,2,3,4,5,6,7,8,9]]];
 const ZTOP=23,ROWG=1.8,COLG=1.5;
 const slotPos=e=>[(e.col-4.5)*COLG+sway,ZTOP-e.row*ROWG];
-function wcfg(w){return{diveEvery:Math.max(.9,3-(w-1)*.22),maxDivers:Math.min(7,2+w),speed:Math.min(18,8.5+(w-1)*.9),fireP:Math.min(.85,.3+(w-1)*.07),bspeed:Math.min(20,11+(w-1)*1)}}
+function wcfg(w){return{diveEvery:Math.max(.9,3-(w-1)*.22),maxDivers:Math.min(7,2+w),speed:Math.min(18,8.5+(w-1)*.9),fireP:Math.min(.85,.3+(w-1)*.07),bspeed:Math.min(20,11+(w-1)*1),frenzy:Math.min(6,2+Math.floor(w/2))}}
 
 function newWave(){enemies=[];LAYOUT.forEach(([t,cols],row)=>cols.forEach(col=>{const e={t,row,col,st:'in',x:0,z:0,ang:0,flap:Math.random()*6,hp:1,ent:rnd(0,1.4)+row*.18};
     const[sx,sz]=slotPos(e);e.x=sx+(col<5?-14:14);e.z=sz+8;enemies.push(e)}));
@@ -267,13 +267,13 @@ function newWave(){enemies=[];LAYOUT.forEach(([t,cols],row)=>cols.forEach(col=>{
 function newGame(){score=0;wave=1;lives=3;extraGiven=false;parts=[];pops=[];shot=null;player={x:0,z:0,alive:true,inv:2};respawnT=0;st='play';newWave();audioStart()}
 
 /* ---------- picados (Catmull-Rom) ---------- */
-function cr(p0,p1,p2,p3,t){const t2=t*t,t3=t2*t;return[0,1].map(i=>.5*(2*p1[i]+(-p0[i]+p2[i])*t+(2*p0[i]-5*p1[i]+4*p2[i]-p3[i])*t2+(-p0[i]+3*p1[i]-3*p2[i]+p3[i])*t3))}
-function makePath(e,side,off=[0,0]){const[sx,sz]=slotPos(e),px=player?player.x:0;
-  const pts=[[sx,sz],[sx+side*2.2,sz+2.6],[sx+side*3.6,sz-.6],[clamp(px+side*3.5,-XW,XW),sz*.55],[clamp(px+rnd(-1.5,1.5),-XW,XW),5],[clamp(px-side*2.5,-XW-2,XW+2),-9]];
-  return pts.map(p=>[p[0]+off[0],p[1]+off[1]])}
-function startDive(e,side,off,lead){e.st='dive';e.path=makePath(e,side,off);e.seg=0;e.u=0;e.lead=lead||null;e.fired=0;e.fireAt=rnd(.15,.55);snd(900,.5,'triangle',.03,300)}
+/* picado al estilo de las recreativas de 1979: rizo hacia fuera, caída persiguiendo al jugador,
+   salida por abajo y reentrada por arriba hasta su hueco. Con pocas naves vivas, ya no vuelven: atacan sin parar. */
+const ARC=1.3;
+function startDive(e,side,off,lead){e.st='peel';e.side=side;e.pa=0;const[sx,sz]=slotPos(e);e.cx=sx+side*ARC;e.cz=sz;e.off=off||[0,0];e.lead=lead||null;
+  e.vx=0;e.burst=0;e.cool=rnd(.3,.8);e.wob=rnd(0,6);if(!lead)snd(900,.5,'triangle',.03,300)}
 function launch(){const cf=wcfg(wave),inForm=enemies.filter(e=>e.st==='form');if(!inForm.length)return;
-  if(enemies.filter(e=>e.st==='dive'||e.st==='back').length>=cf.maxDivers)return;
+  if(enemies.filter(e=>e.st==='peel'||e.st==='dive'||e.st==='back').length>=cf.maxDivers)return;
   const side=Math.random()<.5?-1:1;
   const flags=inForm.filter(e=>e.t==='flag');
   if(flags.length&&Math.random()<.3){const f=flags[ri(0,flags.length-1)];startDive(f,side,[0,0]);f.escorts=0;
@@ -284,7 +284,7 @@ function launch(){const cf=wcfg(wave),inForm=enemies.filter(e=>e.st==='form');if
 
 /* ---------- lógica ---------- */
 function fire(){if(st!=='play'||!player.alive||shot)return;shot={x:player.x,z:1.1};snd(1400,.12,'square',.04,500)}
-function killEnemy(e){const diving=e.st==='dive'||e.st==='back';let pts=ETYPES[e.t].pts[diving?1:0];
+function killEnemy(e){const diving=e.st==='peel'||e.st==='dive'||e.st==='back';let pts=ETYPES[e.t].pts[diving?1:0];
   if(e.t==='flag'&&diving){pts=e.escorts===0?800:e.escorts===1?300:150;if(pts>150)say(pts+'','#ffe23a')}
   if(e.lead&&e.lead.escorts)e.lead.escorts--;
   score+=pts;pops.push({x:e.x,z:e.z,t:0,txt:'+'+pts});explode(e.x,e.z,ETYPES[e.t].col,26);e.dead=true;snd(220,.25,'sawtooth',.06,60);
@@ -306,7 +306,7 @@ function update(dt){
   // jugador
   if(player.alive){let dir=keyDir;if(touchX!=null){const d=touchX-player.x;dir=Math.abs(d)<.15?0:Math.sign(d)*Math.min(1,Math.abs(d)/.6)}
     player.x=clamp(player.x+dir*12*dt,-XW,XW);player.inv=Math.max(0,player.inv-dt)}
-  else if(st==='play'){respawnT-=dt;if(respawnT<=0&&!enemies.some(e=>e.st==='dive'&&e.z<14)){player={x:0,z:0,alive:true,inv:2};say('¡LISTO!','#22e6ff')}}
+  else if(st==='play'){respawnT-=dt;if(respawnT<=0&&!enemies.some(e=>(e.st==='dive'||e.st==='peel')&&e.z<14)){player={x:0,z:0,alive:true,inv:2};say('¡LISTO!','#22e6ff')}}
   if(st==='dying'){respawnT-=dt;if(respawnT<=0)return gameOver()}
   // disparo
   if(shot){shot.z+=28*dt;const roof=enemies.reduce((m,e)=>e.dead?m:Math.max(m,e.z),ZTOP-6);if(shot.z>roof+1.2)shot=null;else for(const e of enemies)if(!e.dead&&e.st!=='in'&&Math.hypot(e.x-shot.x,e.z-shot.z)<.7){killEnemy(e);shot=null;break}}
@@ -315,14 +315,26 @@ function update(dt){
   for(const e of enemies){if(e.dead)continue;e.flap+=dt*(e.st==='form'?4:9);const[sx,sz]=slotPos(e);
     if(e.st==='in'){e.ent-=dt;if(e.ent<=0){e.x+=(sx-e.x)*Math.min(1,dt*3);e.z+=(sz-e.z)*Math.min(1,dt*3);e.ang=0;if(Math.hypot(sx-e.x,sz-e.z)<.05)e.st='form'}}
     else if(e.st==='form'){e.x=sx;e.z=sz;e.ang=0}
-    else if(e.st==='dive'){const P4=e.path,n=P4.length-1,i=e.seg,p0=P4[Math.max(0,i-1)],p1=P4[i],p2=P4[i+1],p3=P4[Math.min(n,i+2)];
-      const L=Math.hypot(p2[0]-p1[0],p2[1]-p1[1])||1;e.u+=cf.speed*dt/L;if(e.u>=1){e.u-=1;e.seg++}
-      if(e.seg>=n){e.st='back';e.x=sx;e.z=ZTOP+12}else{const q=cr(p0,p1,p2,p3,e.u),vx=q[0]-e.x,vz=q[1]-e.z;if(vx||vz)e.ang=Math.atan2(vx,-vz);e.x=q[0];e.z=q[1]}
-      const prog=(e.seg+e.u)/n;if(e.fired<2&&prog>e.fireAt+e.fired*.12&&e.z>5&&player.alive&&Math.random()<cf.fireP){e.fired++;const tt=e.z/cf.bspeed;
-        ebul.push({x:e.x,z:e.z-.6,vx:clamp((player.x-e.x)/tt*rnd(.6,1),-6,6),vz:-cf.bspeed});snd(500,.1,'square',.025,250)}
-      else if(e.fired<2&&prog>e.fireAt+e.fired*.12)e.fired++}
-    else if(e.st==='back'){const dx=sx-e.x,dz=sz-e.z,d=Math.hypot(dx,dz),sp=cf.speed*.8*dt;if(d<=sp){e.st='form';e.x=sx;e.z=sz;e.lead=null}else{e.x+=dx/d*sp;e.z+=dz/d*sp;e.ang=Math.atan2(dx,-dz)}}
-    if(player.alive&&(e.st==='dive')&&Math.hypot(e.x-player.x,e.z)<1.0){killEnemy(e);hitPlayer()}}
+    else if(e.st==='peel'){const L=e.lead&&!e.lead.dead&&(e.lead.st==='peel'||e.lead.st==='dive')?e.lead:null;
+      if(e.lead&&!L){e.lead=null;e.st='dive';continue}
+      if(L){e.x=L.x+e.off[0];e.z=L.z+e.off[1];e.ang=L.ang;if(L.st==='dive'){e.st='dive';e.vx=L.vx}}
+      else{e.pa+=cf.speed*.75/ARC*dt;e.x=e.cx-e.side*ARC*Math.cos(e.pa);e.z=e.cz+ARC*Math.sin(e.pa);
+        e.ang=Math.atan2(e.side*Math.sin(e.pa),-Math.cos(e.pa));
+        if(e.pa>=Math.PI*1.2){e.st='dive';e.vx=e.side*cf.speed*.35}}}
+    else if(e.st==='dive'){const L=e.lead&&!e.lead.dead&&e.lead.st==='dive'?e.lead:null;
+      if(L){e.x=L.x+e.off[0];e.z=L.z+e.off[1];e.vx=L.vx;e.ang=L.ang}
+      else{const vz=-cf.speed,near=clamp((22-e.z)/16,0,1),tx=player?player.x+Math.sin(time*2.4+e.wob)*2.2*(1-near*.5):0;
+        const maxv=cf.speed*.6;e.vx+=clamp((tx-e.x)*3-e.vx,-cf.speed*2.2,cf.speed*2.2)*dt*1.6;e.vx=clamp(e.vx,-maxv,maxv);
+        e.x=clamp(e.x+e.vx*dt,-XW-1,XW+1);e.z+=vz*dt;e.ang=Math.atan2(e.vx,cf.speed)*.9;e.lead=null}
+      // ráfagas de 1-3 balas mientras baja
+      e.cool-=dt;if(e.cool<=0&&e.z>4&&e.z<ZTOP-2&&player.alive){if(e.burst===0)e.burst=Math.random()<cf.fireP?ri(1,e.t==='flag'?3:2):-1;
+        if(e.burst>0){e.burst--;const tt=Math.max(.4,e.z/cf.bspeed);ebul.push({x:e.x,z:e.z-.6,vx:clamp((player.x-e.x)/tt*rnd(.7,1),-5,5),vz:-cf.bspeed});snd(500,.08,'square',.025,250);e.cool=.16}
+        else{e.burst=0;e.cool=rnd(.9,1.6)}}
+      if(e.z<-6){const left=enemies.filter(o=>!o.dead).length;e.lead=null;
+        if(left<=cf.frenzy){e.z=ZTOP+9;e.x=rnd(-XW,XW);e.vx=0;e.cool=rnd(.2,.6)}
+        else{e.st='back';e.x=sx;e.z=ZTOP+10}}}
+    else if(e.st==='back'){const dx=sx-e.x,dz=sz-e.z,d=Math.hypot(dx,dz),sp=cf.speed*.7*dt;if(d<=sp){e.st='form';e.x=sx;e.z=sz;e.lead=null;e.ang=0}else{e.x+=dx/d*sp;e.z+=dz/d*sp;e.ang=Math.atan2(dx,-dz)}}
+    if(player.alive&&(e.st==='dive'||e.st==='peel')&&Math.hypot(e.x-player.x,e.z)<1.0){killEnemy(e);hitPlayer()}}
   enemies=enemies.filter(e=>!e.dead);
   for(const b of ebul){b.x+=b.vx*dt;b.z+=b.vz*dt;if(player.alive&&Math.hypot(b.x-player.x,b.z)<.6){b.dead=true;hitPlayer()}}
   ebul=ebul.filter(b=>!b.dead&&b.z>-12&&Math.abs(b.x)<20);
@@ -352,7 +364,7 @@ function draw(){const px=player?player.x:Math.sin(time*.5)*3;setCam(px*.35);
   const rp=new Path2D();for(const x of[-XW-.6,XW+.6])seg(rp,P(x,.05,-10),P(x,.05,96));glow(rp,th.rail,.8,2);
   // objetos, de lejos a cerca
   beginBatch();
-  for(const e of enemies){if(e.st==='in'&&e.ent>0)continue;const fi=(e.st==='form'||e.st==='in')?Math.floor(time*2.2)%2:(Math.sin(e.flap)>0?0:1),fr=SPR[e.t][fi]||SPR[e.t][0];addSprite(fr,e.x,e.z,.55+(e.st==='dive'?.25:0),e.ang,.12)}
+  for(const e of enemies){if(e.st==='in'&&e.ent>0)continue;const fi=(e.st==='form'||e.st==='in')?Math.floor(time*2.2)%2:(Math.sin(e.flap)>0?0:1),fr=SPR[e.t][fi]||SPR[e.t][0];addSprite(fr,e.x,e.z,.55+((e.st==='dive'||e.st==='peel')?.25:0),e.ang,.12)}
   if(player&&player.alive){const blink=player.inv>0&&Math.sin(time*30)>0;addSprite(SPR.player[0],player.x,0,.55,0,.16,blink?.35:1)}
   flushBatch();
   ctx.globalCompositeOperation='lighter';
