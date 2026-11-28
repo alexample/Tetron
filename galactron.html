@@ -39,14 +39,15 @@ html,body{margin:0;height:100%;background:#000;color:var(--ink);overflow:hidden;
 .aud button.off{color:#55607a}
 .aud button.off::after{content:"";position:absolute;left:7px;right:7px;top:50%;height:2px;background:#ff3b5c;transform:rotate(-35deg)}
 @media (prefers-reduced-motion:reduce){.up span{animation:none}}
-#pad{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(96vw,500px);height:104px;display:flex;align-items:stretch;gap:5px;touch-action:none;opacity:.82;filter:drop-shadow(0 0 14px #22e6ff55)}
+#pad{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(98vw,540px);height:108px;display:flex;align-items:stretch;gap:14px;touch-action:none;opacity:.82;filter:drop-shadow(0 0 14px #22e6ff55)}
 #pad button{position:relative;flex:1;min-width:0;display:flex;align-items:center;justify-content:center;border:2px solid #22e6ffa0;color:#22e6ff;cursor:pointer;touch-action:none;
   background:linear-gradient(180deg,#22e6ff33 0%,#03101c66 55%,#22e6ff22 100%);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
   box-shadow:inset 0 2px 0 #ffffff40,inset 0 -10px 24px #22e6ff22;transition:transform .06s,background .06s}
-#pad button svg{width:42%;max-width:46px;height:auto;filter:drop-shadow(0 0 6px currentColor);pointer-events:none}
-#pad .l{border-radius:52px 10px 10px 52px}
-#pad .r{border-radius:10px 52px 52px 10px}
-#pad .fire{flex:1.35;margin-top:-16px;border-radius:30px 30px 18px 18px/40px 40px 18px 18px;border-color:#ffe23ab0;color:#ffe23a;flex-direction:column;gap:2px;
+#pad button svg{width:46%;max-width:54px;height:auto;filter:drop-shadow(0 0 6px currentColor);pointer-events:none}
+#pad .l,#pad .r{flex:1.3}
+#pad .l{border-radius:54px 14px 14px 54px}
+#pad .r{border-radius:14px 54px 54px 14px}
+#pad .fire{flex:.95;margin-top:-12px;border-radius:30px 30px 18px 18px/40px 40px 18px 18px;border-color:#ffe23ab0;color:#ffe23a;flex-direction:column;gap:2px;
   background:radial-gradient(ellipse at 50% 30%,#ffe23a40,#1a120366 60%,#ffb30022);box-shadow:inset 0 2px 0 #ffffff50,inset 0 -12px 26px #ffb30030,0 0 18px #ffb30044}
 #pad .fire svg{width:40px}
 #pad .fire b{font:800 13px Orbitron,sans-serif;letter-spacing:.22em;text-shadow:0 0 8px #ffb300}
