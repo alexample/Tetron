@@ -107,7 +107,7 @@ html,body{margin:0;height:100%;background:#000;color:var(--ink);overflow:hidden;
   <h1>GALACTRON</h1>
   <button class="go" id="play" style="margin:6px 0 4px">JUGAR</button>
   <table class="recs" id="recMenu"></table>
-  <p>Un enjambre de naves de luz flota en formación sobre la rejilla. De vez en cuando se lanzan en picado contra ti, disparando. Derríbalas a todas para pasar de oleada. Cada oleada es más rápida y, desde la tercera, una de cada dos se juega dentro de un túnel circular: puedes moverte por todo el anillo, también por las paredes y el techo.</p>
+  <p>Un enjambre de naves de luz flota en formación sobre la rejilla. De vez en cuando se lanzan en picado contra ti, disparando. Derríbalas a todas para pasar de oleada. Cada oleada es más rápida. Desde la segunda, la pista se estrecha y se ensancha y la formación se descoloca; desde la tercera aparecen obstáculos que esquivar; y desde la cuarta, una de cada dos oleadas se juega dentro de un túnel circular: puedes moverte por todo el anillo, también por las paredes y el techo.</p>
   <p>Solo puedes tener una bala en el aire: hasta que no pase por encima de la última fila de naves no puedes disparar otra, así que apunta bien. Las naves que caen en picado valen el doble, y la nave nodriza con su escolta, mucho más.</p>
   <div class="legend"><span style="--c:#3b7bff">Dron 30</span><span style="--c:#c45bff">Caza 40</span><span style="--c:#ff3b5c">Escolta 50</span><span style="--c:#ffe23a">Nodriza 60–800</span></div>
   <div class="keys">
@@ -138,7 +138,7 @@ const $=id=>document.getElementById(id);
 const rgba=(c,a)=>`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`;
 const rnd=(a,b)=>a+Math.random()*(b-a), ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const NEAR=.35, XW=8.6;var fitReady=false;
+const NEAR=.35, XW=8.6;var fitReady=false;let XWc=XW,wf=1,wfMin=1,nT=0,narrowing=false,obs=[],obsT=3;
 
 /* ---------- paletas por oleada (mismas que TETRON) ---------- */
 const THEMES=[
@@ -240,7 +240,7 @@ let eye=[0,11,-9],F,R,U;
 /* túnel circular: u es la posición a lo largo del anillo; TB mezcla pista plana (0) y túnel (1) */
 const RT=6,CT=2*Math.PI*RT;let TB=0,TBt=0,TUN=false,camU=0,fitF=null,fitT=null,gsc=0;
 const wd=d=>TUN?d-CT*Math.round(d/CT):d;
-const isTun=w=>w>=3&&w%2===1;
+const isTun=w=>w>=4&&w%2===0;
 const Mt=(u,h,z)=>{const a=u/RT,r=RT-h;return[r*Math.sin(a),RT-r*Math.cos(a),z]};
 function M(u,h,z){if(TB<=0)return[u,h,z];const t=Mt(u,h,z);return[u+(t[0]-u)*TB,h+(t[1]-h)*TB,z]}
 const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
@@ -291,10 +291,11 @@ try{best=Math.max(+localStorage.getItem('galactron_best')||0,recs[0]?recs[0].s:0
 
 const LAYOUT=[['flag',[3,6]],['escort',[2,3,4,5,6,7]],['fighter',[1,2,3,4,5,6,7,8]],['drone',[0,1,2,3,4,5,6,7,8,9]],['drone',[0,1,2,3,4,5,6,7,8,9]],['drone',[0,1,2,3,4,5,6,7,8,9]]];
 const ZTOP=23,ROWG=1.8,COLG=1.5;
-const slotPos=e=>TUN?[(e.col-4.5+(e.row%2)*.5)*CT/10+sway,ZTOP+4-e.row*3.2]:[(e.col-4.5)*COLG+sway,ZTOP-e.row*ROWG];
+const disarr=()=>wfMin<1?clamp((1-wf)/(1-wfMin),0,1):0;
+const slotPos=e=>TUN?[(e.col-4.5+(e.row%2)*.5)*CT/10+sway,ZTOP+4-e.row*3.2]:[((e.col-4.5)*COLG+sway)*wf+(e.jx||0)*disarr(),ZTOP-e.row*ROWG+(e.jz||0)*disarr()];
 function wcfg(w){return{diveEvery:Math.max(.55,3-(w-1)*.3),maxDivers:Math.min(10,2+w),speed:Math.min(23,8.5+(w-1)*1.2),fireP:Math.min(.92,.3+(w-1)*.08),bspeed:Math.min(25,11+(w-1)*1.3),frenzy:Math.min(6,2+Math.floor(w/2))}}
 
-function newWave(){musStep=0;TUN=isTun(wave);TBt=TB=TUN?1:0;applyFit();enemies=[];LAYOUT.forEach(([t,cols],row)=>cols.forEach(col=>{const e={t,row,col,st:'in',x:0,z:0,ang:0,flap:Math.random()*6,hp:1,ent:rnd(0,1.4)+row*.18};
+function newWave(){musStep=0;obs=[];obsT=3;nT=0;wf=1;XWc=XW;wfMin=(!isTun(wave)&&wave>=2)?Math.max(.48,.62-(wave-2)*.02):1;TUN=isTun(wave);TBt=TB=TUN?1:0;applyFit();enemies=[];LAYOUT.forEach(([t,cols],row)=>cols.forEach(col=>{const e={jx:rnd(-1.4,1.4),jz:rnd(-2.4,2.4),t,row,col,st:'in',x:0,z:0,ang:0,flap:Math.random()*6,hp:1,ent:rnd(0,1.4)+row*.18};
     const[sx,sz]=slotPos(e);e.x=sx+(col<5?-14:14);e.z=sz+8;enemies.push(e)}));
   ebul=[];diveCD=2.5;thT=THEMES[(wave-1)%THEMES.length];banner();hud()}
 function newGame(){camU=0;score=0;wave=1;lives=3;extraGiven=false;parts=[];pops=[];shot=null;player={x:0,z:0,alive:true,inv:2};respawnT=0;st='play';newWave();audioStart()}
@@ -338,9 +339,18 @@ function update(dt){
   swayT+=dt;sway=TUN?Math.sin(swayT*.3)*CT*.12:Math.sin(swayT*.5)*1.0;
   {const left=enemies.length;cf.speed*=1+.3*(1-left/46)}
   TB+=(TBt-TB)*Math.min(1,dt*2.4);if(Math.abs(TBt-TB)<.002)TB=TBt;
+  // la pista se estrecha y se ensancha (oleadas planas desde la 2)
+  if(wfMin<1&&st==='play'){nT+=dt;const ph=nT%15,nar=ph>6&&ph<12;if(nar&&!narrowing)say('¡LA PISTA SE ESTRECHA!','#ff9a2a');narrowing=nar;wf+=((nar?wfMin:1)-wf)*Math.min(1,dt*1.2)}
+  else if(wfMin>=1)wf+=(1-wf)*Math.min(1,dt*2);
+  XWc=XW*wf;
+  // obstáculos vectoriales (oleadas planas desde la 3)
+  if(st==='play'&&!TUN&&wave>=3){obsT-=dt;if(obsT<=0){obs.push({x:rnd(-XWc+.7,XWc-.7),z:72,r:rnd(0,6),s:rnd(.75,1.05),k:ri(0,2)});obsT=rnd(1.3,2.5)*Math.max(.55,1-(wave-3)*.06)}}
+  {const vs=6+wave*1.4;for(const o of obs){o.z-=vs*dt;o.r+=dt*1.6;o.x=clamp(o.x,-XWc+.5,XWc-.5);
+    if(player.alive&&player.inv<=0&&Math.abs(o.x-player.x)<.55+.5*o.s&&Math.abs(o.z)<.5+.45*o.s){o.dead=true;explode(o.x,o.z,[255,43,214],20);hitPlayer()}}
+    obs=obs.filter(o=>!o.dead&&o.z>-9)}
   // jugador
   if(player.alive){let dir=keyDir;if(touchX!=null){const d=wd(touchX-player.x);dir=Math.abs(d)<.15?0:Math.sign(d)*Math.min(1,Math.abs(d)/.6)}
-    player.x+=dir*(TUN?16:12)*dt;player.x=TUN?wd(player.x):clamp(player.x,-XW,XW);if(st==='clear'&&TBt!==(TUN?1:0))player.x*=Math.max(0,1-dt*3);player.inv=Math.max(0,player.inv-dt)}
+    player.x+=dir*(TUN?16:12)*dt;player.x=TUN?wd(player.x):clamp(player.x,-XWc,XWc);if(st==='clear'&&TBt!==(TUN?1:0))player.x*=Math.max(0,1-dt*3);player.inv=Math.max(0,player.inv-dt)}
   else if(st==='play'){respawnT-=dt;if(respawnT<=0&&!enemies.some(e=>(e.st==='dive'||e.st==='peel')&&e.z<14)){player={x:TUN?player.x:0,z:0,alive:true,inv:2};say('¡LISTO!','#22e6ff')}}
   if(st==='dying'){respawnT-=dt;if(respawnT<=0)return gameOver()}
   camU+=wd((player?player.x:0)-camU)*Math.min(1,dt*6);
@@ -361,20 +371,20 @@ function update(dt){
       if(L){e.x=L.x+e.off[0];e.z=L.z+e.off[1];e.vx=L.vx;e.ang=L.ang}
       else{const vz=-cf.speed,near=clamp((22-e.z)/16,0,1),tx=player?player.x+Math.sin(time*2.4+e.wob)*2.2*(1-near*.5):0;
         const maxv=cf.speed*.6;e.vx+=clamp(wd(tx-e.x)*3-e.vx,-cf.speed*2.2,cf.speed*2.2)*dt*1.6;e.vx=clamp(e.vx,-maxv,maxv);
-        e.x=TUN?wd(e.x+e.vx*dt):clamp(e.x+e.vx*dt,-XW-1,XW+1);e.z+=vz*dt;e.ang=Math.atan2(e.vx,cf.speed)*.9;e.lead=null}
+        e.x=TUN?wd(e.x+e.vx*dt):clamp(e.x+e.vx*dt,-XWc-1,XWc+1);e.z+=vz*dt;e.ang=Math.atan2(e.vx,cf.speed)*.9;e.lead=null}
       // ráfagas de 1-3 balas mientras baja
       e.cool-=dt;if(e.cool<=0&&e.z>4&&e.z<ZTOP-2&&player.alive){if(e.burst===0)e.burst=Math.random()<cf.fireP?ri(1,e.t==='flag'?3:2):-1;
         if(e.burst>0){e.burst--;const tt=Math.max(.4,e.z/cf.bspeed);ebul.push({x:e.x,z:e.z-.6,vx:clamp(wd(player.x-e.x)/tt*rnd(.7,1),-5,5),vz:-cf.bspeed});snd(500,.08,'square',.025,250);e.cool=.16}
         else{e.burst=0;e.cool=rnd(.9,1.6)}}
       if(e.z<-6){const left=enemies.filter(o=>!o.dead).length;e.lead=null;
-        if(left<=cf.frenzy){e.z=ZTOP+9;e.x=TUN?rnd(-CT/2,CT/2):rnd(-XW,XW);e.vx=0;e.cool=rnd(.2,.6)}
+        if(left<=cf.frenzy){e.z=ZTOP+9;e.x=TUN?rnd(-CT/2,CT/2):rnd(-XWc,XWc);e.vx=0;e.cool=rnd(.2,.6)}
         else{e.st='back';e.x=sx;e.z=ZTOP+10}}}
     else if(e.st==='back'){const dx=wd(sx-e.x),dz=sz-e.z,d=Math.hypot(dx,dz),sp=cf.speed*.7*dt;if(d<=sp){e.st='form';e.x=sx;e.z=sz;e.lead=null;e.ang=0}else{e.x+=dx/d*sp;e.z+=dz/d*sp;e.ang=Math.atan2(dx,-dz)}}
     if(player.alive&&(e.st==='dive'||e.st==='peel')&&Math.hypot(wd(e.x-player.x),e.z)<1.0){killEnemy(e);hitPlayer()}}
   enemies=enemies.filter(e=>!e.dead);
   for(const b of ebul){b.x+=b.vx*dt;b.z+=b.vz*dt;if(TUN)b.x=wd(b.x);if(player.alive&&Math.hypot(wd(b.x-player.x),b.z)<.6){b.dead=true;hitPlayer()}}
   ebul=ebul.filter(b=>!b.dead&&b.z>-12&&(TUN||Math.abs(b.x)<20));
-  if(st==='play'&&!enemies.length){st='clear';waveT=2.2;if(isTun(wave+1)!==TUN){TBt=isTun(wave+1)?1:0;waveT=2.8;player.x=wd(player.x);camU=wd(camU);ebul=[];shot=null}say('¡OLEADA SUPERADA!','#3dff7a');[523,659,784,1046,1318].forEach((f,i)=>setTimeout(()=>snd(f,.18,'square',.05),i*80))}
+  if(st==='play'&&!enemies.length){st='clear';waveT=2.2;obs=[];if(isTun(wave+1)!==TUN){TBt=isTun(wave+1)?1:0;waveT=2.8;player.x=wd(player.x);camU=wd(camU);ebul=[];shot=null}say('¡OLEADA SUPERADA!','#3dff7a');[523,659,784,1046,1318].forEach((f,i)=>setTimeout(()=>snd(f,.18,'square',.05),i*80))}
   if(st==='clear'){waveT-=dt;if(waveT<=0){wave++;st='play';if(TBt===0){player.x=0;camU=0}newWave()}}
   gsc+=dt*(6+wave*1.4);
 }
@@ -391,15 +401,24 @@ function draw(){setCam();applyFit();const fo=1-TB;
     glow(pp,th.pyr,.4*fo)}
   // rejilla: pista plana que se enrolla en túnel
   const NB=10,inP=[],outP=[];for(let i=0;i<NB;i++){inP.push(new Path2D());outP.push(new Path2D())}
-  const bk=z=>clamp(Math.floor((z+10)/10),0,NB-1),zo=gsc%2,Uh=XW+.6+(CT/2-XW-.6)*TB,nseg=TB>0?Math.ceil(2*Uh):1,du=2*Uh/nseg;
+  const bk=z=>clamp(Math.floor((z+10)/10),0,NB-1),zo=gsc%2,Uh=XWc+.6+(CT/2-XWc-.6)*TB,nseg=TB>0?Math.ceil(2*Uh):1,du=2*Uh/nseg;
   for(let z=-10-zo;z<96;z+=2){const b=bk(z);for(let k=0;k<nseg;k++)seg(inP[b],P(-Uh+k*du,0,z),P(-Uh+(k+1)*du,0,z));
-    if(fo>.01){seg(outP[b],PW(-26,0,z),PW(-XW-.6,0,z));seg(outP[b],PW(XW+.6,0,z),PW(26,0,z))}}
-  const lines=TB<.5?[...Array(Math.floor(XW/2)*2+1)].map((_,i)=>(i-Math.floor(XW/2))*2):[...Array(20)].map((_,i)=>-CT/2+i*CT/20);
+    if(fo>.01){seg(outP[b],PW(-26,0,z),PW(-XWc-.6,0,z));seg(outP[b],PW(XWc+.6,0,z),PW(26,0,z))}}
+  const lines=TB<.5?[...Array(Math.floor(XWc/2)*2+1)].map((_,i)=>(i-Math.floor(XWc/2))*2):[...Array(20)].map((_,i)=>-CT/2+i*CT/20);
   for(const x of lines)for(let z=-10;z<96;z+=6)seg(inP[bk(z+3)],P(x,0,z),P(x,0,z+6));
-  if(fo>.01)for(let x=-26;x<=26;x+=2)if(Math.abs(x)>XW)for(let z=-10;z<96;z+=6)seg(outP[bk(z+3)],PW(x,0,z),PW(x,0,z+6));
+  if(fo>.01)for(let x=-26;x<=26;x+=2)if(Math.abs(x)>XWc+.6)for(let z=-10;z<96;z+=6)seg(outP[bk(z+3)],PW(x,0,z),PW(x,0,z+6));
   for(let i=0;i<NB;i++){const a=.7*(1-i/NB)+.06;glow(inP[i],th.grid,a*.75,1.1);if(fo>.01)glow(outP[i],th.out,a*.4*fo,1)}
-  if(fo>.01){const rp=new Path2D();for(const x of[-XW-.6,XW+.6])seg(rp,P(x,.05,-10),P(x,.05,96));glow(rp,th.rail,.8*fo,2)}
+  if(fo>.01){const rp=new Path2D();for(const x of[-XWc-.6,XWc+.6])seg(rp,P(x,.05,-10),P(x,.05,96));glow(rp,th.rail,.8*fo,2)}
   if(TB>.01){const rg=new Path2D();for(const z of[ZTOP+6,60,95])for(let k=0;k<40;k++)seg(rg,P(-CT/2+k*CT/40,0,z),P(-CT/2+(k+1)*CT/40,0,z));glow(rg,th.rail,.7*TB,1.8)}
+  // obstáculos: octaedros, pirámides y prismas de alambre que giran
+  if(obs.length){const op=new Path2D(),sh=new Path2D();ctx.globalCompositeOperation='source-over';
+    for(const o of obs){const s2=o.s,c=Math.cos(o.r),sn=Math.sin(o.r),ring=[0,1,2,3].map(i=>{const a=i*Math.PI/2;return[Math.cos(a)*c-Math.sin(a)*sn,Math.sin(a)*c+Math.cos(a)*sn]});
+      const V=(dx,h2,dz)=>P(o.x+dx*.75*s2,h2,o.z+dz*.75*s2);let E=[];
+      if(o.k===0){const T=V(0,1.9*s2,0),B=V(0,.05,0),Rg=ring.map(([a,b])=>V(a,.95*s2,b));for(let i=0;i<4;i++)E.push([T,Rg[i]],[B,Rg[i]],[Rg[i],Rg[(i+1)%4]])}
+      else if(o.k===1){const T=V(0,1.7*s2,0),Rg=ring.map(([a,b])=>V(a,.05,b));for(let i=0;i<4;i++)E.push([T,Rg[i]],[Rg[i],Rg[(i+1)%4]])}
+      else{const Lo=ring.map(([a,b])=>V(a*.8,.05,b*.8)),Hi=ring.map(([a,b])=>V(a*.8,1.5*s2,b*.8));for(let i=0;i<4;i++)E.push([Lo[i],Lo[(i+1)%4]],[Hi[i],Hi[(i+1)%4]],[Lo[i],Hi[i]])}
+      for(const[a,b]of E)seg(op,a,b);const g1=P(o.x-.7*s2,.02,o.z),g2=P(o.x+.7*s2,.02,o.z);if(g1[2]>NEAR&&g2[2]>NEAR){const a1=S(g1),a2=S(g2),r=Math.hypot(a2[0]-a1[0],a2[1]-a1[1])/2;sh.moveTo((a1[0]+a2[0])/2+r,(a1[1]+a2[1])/2);sh.ellipse((a1[0]+a2[0])/2,(a1[1]+a2[1])/2,r,r*.3,0,0,7)}}
+    ctx.fillStyle='rgba(0,0,0,.5)';ctx.fill(sh);ctx.globalCompositeOperation='lighter';glow(op,[255,43,214],.95,1.6);glow(op,[255,255,255],.35,.6)}
   // objetos, de lejos a cerca
   beginBatch();
   for(const e of enemies){if(e.st==='in'&&e.ent>0)continue;const fi=(e.st==='form'||e.st==='in')?Math.floor(time*2.2)%2:(Math.sin(e.flap)>0?0:1),fr=SPR[e.t][fi]||SPR[e.t][0];addSprite(fr,e.x,e.z,.55+((e.st==='dive'||e.st==='peel')?.25:0),e.ang,.12)}
@@ -417,7 +436,7 @@ function draw(){setCam();applyFit();const fo=1-TB;
 function hud(){const z=n=>String(n).padStart(5,'0');$('sc').textContent=z(score);$('bs').textContent=z(Math.max(best,score));$('wv').textContent=String(wave).padStart(2,'0');$('lf').textContent='▲'.repeat(Math.max(0,lives-1))||' '}
 let msgT;function say(t,c){const m=$('msg');m.textContent=t;m.style.color=c;m.style.textShadow=`0 0 12px ${c},0 0 30px ${c}`;m.classList.add('show');clearTimeout(msgT);msgT=setTimeout(()=>m.classList.remove('show'),900)}
 let lvT;function banner(){const c=rgba(thT.grid,1);$('lvn').textContent='OLEADA '+wave;$('lvt').textContent=WNAMES[(wave-1)%WNAMES.length];
-  const vel=(wcfg(wave).speed/8.5).toFixed(1).replace('.',',');$('lvd').textContent=(isTun(wave)?'Túnel circular: muévete por todo el anillo. ':wave===1?'Derriba toda la formación. ':'')+(wave>1?'Velocidad x'+vel+'.':'');if(isTun(wave))$('lvt').textContent='TÚNEL '+WNAMES[(wave-1)%WNAMES.length];const h=$('lvt');h.style.color=c;h.style.textShadow=`0 0 12px ${c},0 0 32px ${c}`;
+  const vel=(wcfg(wave).speed/8.5).toFixed(1).replace('.',',');$('lvd').textContent=(isTun(wave)?'Túnel circular: muévete por todo el anillo. ':wave===1?'Derriba toda la formación. ':wave===2?'La pista se estrecha y la formación se descoloca. ':'Pista cambiante y obstáculos: ¡esquívalos! ')+(wave>1?'Velocidad x'+vel+'.':'');if(isTun(wave))$('lvt').textContent='TÚNEL '+WNAMES[(wave-1)%WNAMES.length];const h=$('lvt');h.style.color=c;h.style.textShadow=`0 0 12px ${c},0 0 32px ${c}`;
   $('lvl').classList.add('show');clearTimeout(lvT);lvT=setTimeout(()=>$('lvl').classList.remove('show'),2600)}
 const ONL=(window.TETRON_ONLINE&&window.TETRON_ONLINE.url&&window.TETRON_ONLINE.key)?window.TETRON_ONLINE:null;
 let onlList=null,saved=false,lastSaved=null;const MODE='galactron';
@@ -455,36 +474,40 @@ function snd(f,d,type='square',v=.05,f2){if(!AC||!sfxOn)return;const t=AC.curren
   if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02)}
 const nbuf=()=>{if(!NBUF){const n=AC.sampleRate*.5;NBUF=AC.createBuffer(1,n,AC.sampleRate);const d=NBUF.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1}return NBUF};
 function noise(){if(!AC||!sfxOn)return;const s=AC.createBufferSource(),g=AC.createGain(),t=AC.currentTime;g.gain.setValueAtTime(.28,t);g.gain.exponentialRampToValueAtTime(.001,t+.6);s.buffer=nbuf();s.connect(g).connect(AC.destination);s.start();s.stop(t+.6);snd(140,.6,'sawtooth',.08,35)}
-/* seis canciones originales en modo menor; cada oleada usa una (y vuelve a empezar). '-' alarga la nota, '_' silencio */
-const _='_',h='-';
+/* seis temas originales de sintetizador espacial: bajo secuenciado en semicorcheas, colchón de acordes,
+   melodía larga de dientes de sierra con eco. Nada de melodías saltarinas. */
 const SONGS=[
- {root:57,bpm:118,prog:[[0,3,7],[-4,0,3],[3,7,10],[-2,2,5]],bass:'oct',lead:[12,h,15,h,19,h,17,15, 12,h,10,h,7,h,10,h, 12,h,15,h,19,h,22,19, 17,h,15,h,12,h,h,_]},
- {root:55,bpm:124,prog:[[0,3,7],[5,8,12],[-2,2,5],[3,7,10]],bass:'drive',lead:[7,h,10,12,h,10,7,h, 8,h,12,h,15,h,12,h, 10,h,14,h,17,h,14,10, 15,h,h,14,12,h,10,h]},
- {root:59,bpm:132,prog:[[0,3,7],[-2,2,5],[-4,0,3],[-2,2,5]],bass:'drive',lead:[12,15,19,24,19,15,12,15, 10,14,17,22,17,14,10,14, 8,12,15,20,15,12,8,12, 10,14,17,22,26,22,17,14]},
- {root:53,bpm:120,prog:[[0,3,7],[7,10,14],[-4,0,3],[5,8,12]],bass:'oct',lead:[15,h,14,h,12,h,10,12, 14,h,10,h,7,h,_,_, 12,h,15,h,20,h,19,17, 17,h,15,h,12,h,h,h]},
- {root:60,bpm:128,prog:[[-4,0,3],[-2,2,5],[0,3,7],[0,3,7]],bass:'gallop',lead:[8,h,10,h,12,h,15,h, 14,h,12,h,10,h,14,h, 15,h,h,12,h,h,19,h, 17,h,15,h,12,h,_,_]},
- {root:56,bpm:136,prog:[[0,3,7],[3,7,10],[-2,2,5],[5,8,12]],bass:'gallop',lead:[12,_,24,_,22,24,27,h, 15,_,27,_,26,24,22,h, 14,_,22,_,24,26,29,h, 29,27,24,h,20,h,24,h]}];
+ {root:45,bpm:108,prog:[[0,3,7],[1,5,8],[-2,2,5],[0,3,7]],seq:[0,12,0,7,0,12,0,10,0,12,0,7,0,15,12,10],
+  lead:[[[0,12,8],[8,15,8]],[[0,13,12],[12,12,4]],[[0,10,6],[6,14,6],[12,12,4]],[[0,12,16]]]},
+ {root:50,bpm:100,prog:[[0,3,7],[-4,0,3],[-2,2,5],[7,11,14]],seq:[0,7,12,7,0,7,12,15,0,7,12,7,0,10,12,7],
+  lead:[[[0,19,6],[6,17,2],[8,15,8]],[[0,14,16]],[[0,15,4],[4,17,4],[8,19,8]],[[0,23,8],[8,19,8]]]},
+ {root:40,bpm:116,prog:[[0,3,7],[-4,0,3],[-2,2,5],[-5,-1,2]],seq:[0,0,12,0,0,10,0,7,0,0,12,0,15,12,10,7],
+  lead:[[[0,19,4],[4,22,4],[8,24,8]],[[0,20,6],[6,19,10]],[[0,22,4],[4,24,4],[8,26,8]],[[0,23,16]]]},
+ {root:42,bpm:104,prog:[[0,3,7],[1,5,8],[3,7,10],[1,5,8]],seq:[0,12,7,12,3,12,7,12,0,12,7,12,10,12,7,12],
+  lead:[[[0,12,16]],[[0,13,8],[8,15,8]],[[0,15,8],[8,17,4],[12,15,4]],[[0,13,12],[12,12,4]]]},
+ {root:48,bpm:124,prog:[[0,3,7],[-4,0,3],[3,7,10],[-2,2,5]],seq:[0,12,0,12,0,12,0,12,3,15,3,15,7,19,7,19],
+  lead:[[[0,15,3],[3,14,3],[6,12,10]],[[0,8,8],[8,7,8]],[[0,15,3],[3,17,3],[6,19,10]],[[0,14,6],[6,12,10]]]},
+ {root:47,bpm:132,prog:[[0,3,7],[-4,0,3],[-2,2,5],[7,11,14]],seq:[0,7,12,15,12,7,0,7,0,7,12,15,19,15,12,7],
+  lead:[[[0,19,8],[8,22,8]],[[0,24,4],[4,22,4],[8,19,8]],[[0,17,8],[8,19,8]],[[0,23,8],[8,26,8]]]}];
 const song=()=>SONGS[(wave-1)%SONGS.length],mtf=m=>440*2**((m-69)/12);
-function musSched(){const on=musOn&&['play','clear','dying'].includes(st);musG.gain.setTargetAtTime(on?.11:0,AC.currentTime,on?.4:.15);
-  if(!on){musNext=Math.max(musNext,AC.currentTime+.05);return}const sg=song(),sp=60/(sg.bpm+Math.min(wave,12)*1.5)/4;
+let echo=null;
+function musSched(){const on=musOn&&['play','clear','dying'].includes(st);musG.gain.setTargetAtTime(on?.13:0,AC.currentTime,on?.6:.15);
+  if(!echo){echo=AC.createGain();const dl=AC.createDelay(1),fb=AC.createGain(),wet=AC.createGain();echo.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(wet);wet.connect(musG);fb.gain.value=.42;wet.gain.value=.55;echo._dl=dl}
+  if(!on){musNext=Math.max(musNext,AC.currentTime+.05);return}const sg=song(),sp=60/(sg.bpm+Math.min(wave,12)*1.5)/4;echo._dl.delayTime.setTargetAtTime(sp*3,AC.currentTime,.1);
   while(musNext<AC.currentTime+.2){mstep(musStep,musNext,sp,sg);musNext+=sp;musStep++}}
-function mtone(f,t,d,type,v,cut,att=.005){const o=AC.createOscillator(),g=AC.createGain(),fl=AC.createBiquadFilter();o.type=type;o.frequency.value=f;fl.type='lowpass';fl.frequency.value=cut;
-  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+att);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(fl).connect(g).connect(musG);o.start(t);o.stop(t+d+.05)}
+function mtone(f,t,d,type,v,cut,att=.005,wet=0,det=0){const o=AC.createOscillator(),g=AC.createGain(),fl=AC.createBiquadFilter();o.type=type;o.frequency.value=f;if(det)o.detune.value=det;fl.type='lowpass';fl.frequency.value=cut;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+att);g.gain.setValueAtTime(v,t+Math.max(att,d*.6));g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(fl).connect(g);g.connect(musG);if(wet&&echo){const w=AC.createGain();w.gain.value=wet;g.connect(w);w.connect(echo)}o.start(t);o.stop(t+d+.05)}
 function mnoise(t,d,v,ft,ff){const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=nbuf();f.type=ft;f.frequency.value=ff;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(f).connect(g).connect(musG);s.start(t);s.stop(t+d+.02)}
-function mstep(i,t,sp,sg){const s=i%16,bar=Math.floor(i/16)%4,R0=sg.root,ch=sg.prog[bar].map(n=>n+R0);
-  // bajo
-  if(sg.bass==='oct'){if(s%2===0)mtone(mtf(ch[0]-24+(s%4===2?12:0)),t,sp*1.7,'sawtooth',.2,650)}
-  else if(sg.bass==='drive'){if(s%2===0)mtone(mtf(ch[0]-24),t,sp*1.5,'sawtooth',.2,700)}
-  else{if(s%4!==1)mtone(mtf(ch[0]-24+(s%8===6?7:0)),t,sp*.9,'sawtooth',.2,750)}
-  // arpegio suave y acorde
-  if(s%2===1)mtone(mtf(ch[[0,1,2,1][(s>>1)%4]]+12),t,sp*.7,'square',.022,1800);
-  if(s===0)ch.forEach(n=>mtone(mtf(n),t,sp*16,'triangle',.03,1300,.5));
-  // melodía principal (corcheas)
-  if(s%2===0){const L=sg.lead,k=(bar*8+(s>>1))%L.length,n=L[k];if(typeof n==='number'){let len=1;while(L[(k+len)%L.length]===h&&len<8)len++;
-    const f=mtf(R0+12+n);mtone(f,t,sp*2*len*.95,'square',.05,3200,.01);mtone(f*1.006,t,sp*2*len*.95,'sawtooth',.02,2400,.01)}}
-  // batería
-  if(s%4===0){const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(42,t+.12);g.gain.setValueAtTime(.55,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);o.connect(g).connect(musG);o.start(t);o.stop(t+.24)}
-  if(s===4||s===12)mnoise(t,.16,.22,'bandpass',2000);if(s%2===1)mnoise(t,.04,.07,'highpass',7500)}
+function mstep(i,t,sp,sg){const s=i%16,bar=Math.floor(i/16)%4,R0=sg.root,ch=sg.prog[bar],cr=R0+ch[0];
+  // bajo secuenciado (filtro que se abre a lo largo del compás)
+  mtone(mtf(cr+sg.seq[s]-12+12),t,sp*.85,'sawtooth',.11,500+s*45,.004,.15);
+  // colchón de acordes
+  if(s===0)ch.forEach((n,k)=>{mtone(mtf(R0+n+12),t,sp*16,'sawtooth',.018,900,.7,.3,k*7-7);mtone(mtf(R0+n+12),t,sp*16,'triangle',.025,1200,.7)});
+  // melodía larga con eco
+  for(const[st0,off,len]of sg.lead[bar])if(st0===s){const f=mtf(R0+24+off-12);mtone(f,t,sp*len,'sawtooth',.04,2000,.06,.6,-6);mtone(f,t,sp*len,'sawtooth',.04,2000,.06,.6,6)}
+  // batería sobria
+  if(s===0||s===8||(s===10&&bar===3)){const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(38,t+.15);g.gain.setValueAtTime(.6,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g).connect(musG);o.start(t);o.stop(t+.32)}
+  if(s===4||s===12)mnoise(t,.25,.16,'bandpass',1400);if(s%2===0)mnoise(t,.03,.035,'highpass',8000)}
 function audUI(){$('bMus').classList.toggle('off',!musOn);$('bSfx').classList.toggle('off',!sfxOn);$('bMus').setAttribute('aria-pressed',musOn);$('bSfx').setAttribute('aria-pressed',sfxOn)}
 $('bMus').onclick=()=>{musOn=!musOn;try{localStorage.setItem('tetron_mus',musOn?'1':'0')}catch(e){}audUI();audioStart()};
 $('bSfx').onclick=()=>{sfxOn=!sfxOn;try{localStorage.setItem('tetron_sfx',sfxOn?'1':'0')}catch(e){}audUI();audioStart()};
