@@ -92,7 +92,8 @@ html,body{margin:0;height:100%;background:#000;color:var(--ink);overflow:hidden;
   <div class="keys">
     <b>◀ ▶ · A D</b><span>mover la nave</span>
     <b>FUEGO · ESPACIO</b><span>disparar: una bala por pulsación</span>
-    <b>TÁCTIL</b><span>toca la pantalla para disparar; arrastra para moverte (con otro dedo puedes seguir disparando)</span>
+    <b>TÁCTIL</b><span>desliza un poco hacia arriba para disparar; arrastra a los lados para moverte</span>
+    <b>RUEDA</b><span>girar hacia arriba: disparar</span>
     <b>P</b><span>pausa</span>
   </div>
   <a href="index.html" style="display:inline-block;margin-top:14px;font:800 14px Orbitron,sans-serif;letter-spacing:.12em;color:#9fc0da;border:1.5px solid #2a4a66;border-radius:10px;padding:12px 22px;text-decoration:none">◀ JUEGOS</a>
@@ -258,7 +259,7 @@ try{best=Math.max(+localStorage.getItem('galactron_best')||0,recs[0]?recs[0].s:0
 const LAYOUT=[['flag',[3,6]],['escort',[2,3,4,5,6,7]],['fighter',[1,2,3,4,5,6,7,8]],['drone',[0,1,2,3,4,5,6,7,8,9]],['drone',[0,1,2,3,4,5,6,7,8,9]],['drone',[0,1,2,3,4,5,6,7,8,9]]];
 const ZTOP=23,ROWG=1.8,COLG=1.5;
 const slotPos=e=>[(e.col-4.5)*COLG+sway,ZTOP-e.row*ROWG];
-function wcfg(w){return{diveEvery:Math.max(.7,2.6-(w-1)*.22),maxDivers:Math.min(8,2+w),speed:Math.min(22,11+(w-1)*1.1),fireP:Math.min(.9,.35+(w-1)*.08),bspeed:Math.min(26,15+(w-1)*1.2)}}
+function wcfg(w){return{diveEvery:Math.max(.9,3-(w-1)*.22),maxDivers:Math.min(7,2+w),speed:Math.min(18,8.5+(w-1)*.9),fireP:Math.min(.85,.3+(w-1)*.07),bspeed:Math.min(20,11+(w-1)*1)}}
 
 function newWave(){enemies=[];LAYOUT.forEach(([t,cols],row)=>cols.forEach(col=>{const e={t,row,col,st:'in',x:0,z:0,ang:0,flap:Math.random()*6,hp:1,ent:rnd(0,1.4)+row*.18};
     const[sx,sz]=slotPos(e);e.x=sx+(col<5?-14:14);e.z=sz+8;enemies.push(e)}));
@@ -308,7 +309,7 @@ function update(dt){
   else if(st==='play'){respawnT-=dt;if(respawnT<=0&&!enemies.some(e=>e.st==='dive'&&e.z<14)){player={x:0,z:0,alive:true,inv:2};say('¡LISTO!','#22e6ff')}}
   if(st==='dying'){respawnT-=dt;if(respawnT<=0)return gameOver()}
   // disparo
-  if(shot){shot.z+=46*dt;const roof=enemies.reduce((m,e)=>e.dead?m:Math.max(m,e.z),ZTOP-6);if(shot.z>roof+1.2)shot=null;else for(const e of enemies)if(!e.dead&&e.st!=='in'&&Math.hypot(e.x-shot.x,e.z-shot.z)<.7){killEnemy(e);shot=null;break}}
+  if(shot){shot.z+=28*dt;const roof=enemies.reduce((m,e)=>e.dead?m:Math.max(m,e.z),ZTOP-6);if(shot.z>roof+1.2)shot=null;else for(const e of enemies)if(!e.dead&&e.st!=='in'&&Math.hypot(e.x-shot.x,e.z-shot.z)<.7){killEnemy(e);shot=null;break}}
   // enemigos
   diveCD-=dt;if(diveCD<=0&&st==='play'&&player.alive){launch();const left=enemies.filter(e=>!e.dead).length;diveCD=cf.diveEvery*(left<8?.45:1)*rnd(.7,1.3)}
   for(const e of enemies){if(e.dead)continue;e.flap+=dt*(e.st==='form'?4:9);const[sx,sz]=slotPos(e);
@@ -435,9 +436,12 @@ document.querySelectorAll('#pad button').forEach(b=>{const a=b.dataset.a;
   ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,up))});
 // táctil en la pista: la nave va hacia tu dedo y dispara mientras tocas
 let tp=null;
-cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);fire();if(!tp)tp={id:e.pointerId,sx:e.clientX,px:player?player.x:0}});
-cv.addEventListener('pointermove',e=>{if(!tp||e.pointerId!==tp.id||!player)return;if(Math.abs(e.clientX-tp.sx)>6)touchX=clamp(tp.px+(e.clientX-tp.sx)/cw*XW*2.4,-XW,XW)});
-const tEnd=e=>{if(tp&&e.pointerId===tp.id){tp=null;touchX=null}};cv.addEventListener('pointerup',tEnd);cv.addEventListener('pointercancel',tEnd);
+const flicks={};
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);flicks[e.pointerId]=e.clientY;if(!tp)tp={id:e.pointerId,sx:e.clientX,px:player?player.x:0}});
+cv.addEventListener('pointermove',e=>{const a=flicks[e.pointerId];if(a!=null){if(e.clientY<a-16){fire();flicks[e.pointerId]=e.clientY}else if(e.clientY>a)flicks[e.pointerId]=e.clientY}
+  if(!tp||e.pointerId!==tp.id||!player)return;if(Math.abs(e.clientX-tp.sx)>6)touchX=clamp(tp.px+(e.clientX-tp.sx)/cw*XW*2.4,-XW,XW)});
+let wheelAcc=0;cv.addEventListener('wheel',e=>{e.preventDefault();if(e.deltaY<0){wheelAcc+=-e.deltaY;if(wheelAcc>25){wheelAcc=0;fire()}}else wheelAcc=0},{passive:false});
+const tEnd=e=>{delete flicks[e.pointerId];if(tp&&e.pointerId===tp.id){tp=null;touchX=null}};cv.addEventListener('pointerup',tEnd);cv.addEventListener('pointercancel',tEnd);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)});
 function start(){if(st==='over')saveRec();$('menu').classList.remove('show');$('over').classList.remove('show');beatShown=false;newGame();hud()}
 $('play').onclick=start;$('again').onclick=start;$('resume').onclick=()=>pause(false);$('saveRec').onclick=saveRec;
