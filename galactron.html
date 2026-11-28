@@ -13,7 +13,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;800&family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
 /* VOICE: arcade de neón, nocturno, rápido; hermano de TETRON.
    IDEA: un enjambre de naves de luz en formación sobre la rejilla, que se lanzan en picado hacia ti.
@@ -24,13 +24,21 @@
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:#000;color:var(--ink);overflow:hidden;font:15px/1.4 Orbitron,system-ui,sans-serif;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
 #c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
-#hud{position:fixed;top:0;left:0;right:0;display:flex;gap:16px;padding:10px 14px;pointer-events:none;align-items:flex-start}
-.stat span{display:block;font-size:10px;letter-spacing:.12em;color:#7fa8c9}
-.stat b{font-size:20px;font-weight:800;color:#ffe23a;text-shadow:0 0 8px #ffb300}
-.stat i{font-style:normal;white-space:nowrap;font-size:10px;color:#9fc0da;display:block}
-.stat.lf b{color:var(--mg);text-shadow:0 0 8px var(--mg);letter-spacing:.1em}
-.aud{margin-left:auto;display:flex;flex-direction:column;gap:6px}
-.aud button{pointer-events:auto;background:none;border:1px solid #2a4a66;color:#7fa8c9;border-radius:6px;font:600 11px Orbitron,sans-serif;padding:6px 8px;min-height:32px;white-space:nowrap;cursor:pointer}
+#hud{position:fixed;top:0;left:0;right:0;display:grid;grid-template-columns:auto auto 1fr auto;gap:4px 18px;padding:12px 12px 0;pointer-events:none;align-items:start;font-family:'Press Start 2P',monospace}
+.hs{display:flex;flex-direction:column;gap:7px}
+.hs span{font-size:10px;letter-spacing:.08em;color:#ff3b5c;text-shadow:0 0 6px #ff3b5c}
+.hs b{font-size:clamp(17px,5.2vw,26px);font-weight:400;color:#fff;letter-spacing:.04em;text-shadow:2px 0 0 #ff2bd6aa,-2px 0 0 #22e6ffaa,0 0 10px #ffffff88}
+.hs.hi b{color:#ffe23a;text-shadow:2px 0 0 #ff2bd6aa,-2px 0 0 #22e6ffaa,0 0 12px #ffb300}
+.up span{animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.row2{grid-column:1/4;display:flex;gap:14px;align-items:center;font-size:10px;color:#9fc0da;margin-top:2px}
+.row2 #lf{color:#22e6ff;font-size:13px;letter-spacing:.15em;text-shadow:0 0 8px #22e6ff}
+.row2 #wv{color:#3dff7a;text-shadow:0 0 8px #3dff7a}
+.aud{grid-column:4;grid-row:1/3;display:flex;gap:6px}
+.aud button{pointer-events:auto;width:40px;height:40px;border-radius:10px;border:1.5px solid #2a4a66;background:#03101c99;color:#22e6ff;font:400 11px 'Press Start 2P',monospace;cursor:pointer;display:flex;align-items:center;justify-content:center;position:relative}
+.aud button.off{color:#55607a}
+.aud button.off::after{content:"";position:absolute;left:7px;right:7px;top:50%;height:2px;background:#ff3b5c;transform:rotate(-35deg)}
+@media (prefers-reduced-motion:reduce){.up span{animation:none}}
 #pad{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(96vw,500px);height:104px;display:flex;align-items:stretch;gap:5px;touch-action:none;opacity:.82;filter:drop-shadow(0 0 14px #22e6ff55)}
 #pad button{position:relative;flex:1;min-width:0;display:flex;align-items:center;justify-content:center;border:2px solid #22e6ffa0;color:#22e6ff;cursor:pointer;touch-action:none;
   background:linear-gradient(180deg,#22e6ff33 0%,#03101c66 55%,#22e6ff22 100%);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
@@ -82,10 +90,10 @@ html,body{margin:0;height:100%;background:#000;color:var(--ink);overflow:hidden;
 <body>
 <canvas id="c"></canvas>
 <div id="hud">
-  <div class="stat"><span>PUNTOS</span><b id="sc">0</b><i id="bs">RÉCORD 0</i></div>
-  <div class="stat"><span>OLEADA</span><b id="wv">1</b></div>
-  <div class="stat lf"><span>NAVES</span><b id="lf">▲▲▲</b></div>
-  <div class="aud"><button id="bMus" aria-label="Música">MÚSICA ON</button><button id="bSfx" aria-label="Efectos de sonido">EFECTOS ON</button></div>
+  <div class="hs up"><span>1UP</span><b id="sc">00000</b></div>
+  <div class="hs hi"><span>HI-SCORE</span><b id="bs">00000</b></div>
+  <div class="aud"><button id="bMus" aria-label="Música">♪</button><button id="bSfx" aria-label="Efectos de sonido">FX</button></div>
+  <div class="row2"><span id="lf">▲▲▲</span><span>⚑ <span id="wv">01</span></span></div>
 </div>
 <div id="lvl"><small id="lvn">OLEADA 1</small><h2 id="lvt">ENJAMBRE</h2><p id="lvd"></p></div>
 <div id="msg"></div>
@@ -243,7 +251,7 @@ function setCam(){const cu=player?camU:Math.sin(time*.5)*3*(1-TB),A=cu/RT*TB,L=(
   F=nrm([tg[0]-eye[0],tg[1]-eye[1],tg[2]-eye[2]]);R=nrm(cross(up,F));U=cross(F,R)}
 // encuadre automático para pista plana y para túnel; se mezclan con TB
 function fitFor(tb){const sh=shake,t0=TB,c0=camU,pl=player;shake=0;TB=tb;camU=0;player=player||{x:0};setCam();const k=v=>-v[1]/v[2];
-  const kp=k(P(0,0,-1.2)),kt=tb?k(P(CT/2,0,ZTOP-3)):k(P(0,0,ZTOP+2.5)),yt=Math.max(78,ch*.13),yp=ch-(matchMedia('(hover:hover) and (pointer:fine)').matches?70:150),f=Math.min((yp-yt)/(kp-kt),cw*1.08);
+  const kp=k(P(0,0,-1.2)),kt=tb?k(P(CT/2,0,ZTOP-3)):k(P(0,0,ZTOP+2.5)),yt=Math.max(104,ch*.15),yp=ch-(matchMedia('(hover:hover) and (pointer:fine)').matches?70:150),f=Math.min((yp-yt)/(kp-kt),cw*1.08);
   shake=sh;TB=t0;camU=c0;player=pl;return{foc:f,oy:(yt+yp)/2-(kt+kp)/2*f}}
 function fit(){fitF=fitFor(0);fitT=fitFor(1);applyFit()}
 function applyFit(){if(!fitF)return;foc=fitF.foc+(fitT.foc-fitF.foc)*TB;oy=fitF.oy+(fitT.oy-fitF.oy)*TB}
@@ -283,10 +291,10 @@ try{best=Math.max(+localStorage.getItem('galactron_best')||0,recs[0]?recs[0].s:0
 
 const LAYOUT=[['flag',[3,6]],['escort',[2,3,4,5,6,7]],['fighter',[1,2,3,4,5,6,7,8]],['drone',[0,1,2,3,4,5,6,7,8,9]],['drone',[0,1,2,3,4,5,6,7,8,9]],['drone',[0,1,2,3,4,5,6,7,8,9]]];
 const ZTOP=23,ROWG=1.8,COLG=1.5;
-const slotPos=e=>[(e.col-4.5)*(TUN?CT/10:COLG)+sway,ZTOP-e.row*ROWG];
+const slotPos=e=>TUN?[(e.col-4.5+(e.row%2)*.5)*CT/10+sway,ZTOP+4-e.row*3.2]:[(e.col-4.5)*COLG+sway,ZTOP-e.row*ROWG];
 function wcfg(w){return{diveEvery:Math.max(.55,3-(w-1)*.3),maxDivers:Math.min(10,2+w),speed:Math.min(23,8.5+(w-1)*1.2),fireP:Math.min(.92,.3+(w-1)*.08),bspeed:Math.min(25,11+(w-1)*1.3),frenzy:Math.min(6,2+Math.floor(w/2))}}
 
-function newWave(){TUN=isTun(wave);TBt=TB=TUN?1:0;applyFit();enemies=[];LAYOUT.forEach(([t,cols],row)=>cols.forEach(col=>{const e={t,row,col,st:'in',x:0,z:0,ang:0,flap:Math.random()*6,hp:1,ent:rnd(0,1.4)+row*.18};
+function newWave(){musStep=0;TUN=isTun(wave);TBt=TB=TUN?1:0;applyFit();enemies=[];LAYOUT.forEach(([t,cols],row)=>cols.forEach(col=>{const e={t,row,col,st:'in',x:0,z:0,ang:0,flap:Math.random()*6,hp:1,ent:rnd(0,1.4)+row*.18};
     const[sx,sz]=slotPos(e);e.x=sx+(col<5?-14:14);e.z=sz+8;enemies.push(e)}));
   ebul=[];diveCD=2.5;thT=THEMES[(wave-1)%THEMES.length];banner();hud()}
 function newGame(){camU=0;score=0;wave=1;lives=3;extraGiven=false;parts=[];pops=[];shot=null;player={x:0,z:0,alive:true,inv:2};respawnT=0;st='play';newWave();audioStart()}
@@ -401,12 +409,12 @@ function draw(){setCam();applyFit();const fo=1-TB;
   if(shot){const p=new Path2D();seg(p,P(shot.x,.7,shot.z-.8),P(shot.x,.7,shot.z+.4));glow(p,[255,255,255],1,2.2);glow(p,PCOL,.8,4)}
   if(ebul.length){const p=new Path2D();for(const b of ebul){const n=Math.hypot(b.vx,b.vz),ux=b.vx/n*.5,uz=b.vz/n*.5;seg(p,P(b.x-ux,.7,b.z-uz),P(b.x+ux,.7,b.z+uz))}glow(p,[255,90,120],1,2.4)}
   for(const p of parts){const a=p.ph+time*p.w,path=new Path2D();seg(path,P(p.x,p.y,p.z),P(p.x+Math.cos(a)*p.l,p.y+Math.sin(a*.7)*p.l*.6,p.z+Math.sin(a)*p.l));glow(path,p.col,Math.min(1,p.life),1.4)}
-  ctx.font='800 18px Orbitron,sans-serif';ctx.textAlign='center';
+  ctx.font="14px 'Press Start 2P',monospace";ctx.textAlign='center';
   for(const p of pops){const c=P(p.x,1.4+p.t*2,p.z);if(c[2]<NEAR)continue;const s=S(c);ctx.fillStyle=`rgba(255,226,58,${1-p.t})`;ctx.fillText(p.txt,s[0],s[1])}
   ctx.globalCompositeOperation='source-over'}
 
 /* ---------- HUD, récords ---------- */
-function hud(){$('sc').textContent=score;$('bs').textContent='RÉCORD '+Math.max(best,score);$('wv').textContent=wave;$('lf').textContent='▲'.repeat(Math.max(0,lives))||'—'}
+function hud(){const z=n=>String(n).padStart(5,'0');$('sc').textContent=z(score);$('bs').textContent=z(Math.max(best,score));$('wv').textContent=String(wave).padStart(2,'0');$('lf').textContent='▲'.repeat(Math.max(0,lives-1))||' '}
 let msgT;function say(t,c){const m=$('msg');m.textContent=t;m.style.color=c;m.style.textShadow=`0 0 12px ${c},0 0 30px ${c}`;m.classList.add('show');clearTimeout(msgT);msgT=setTimeout(()=>m.classList.remove('show'),900)}
 let lvT;function banner(){const c=rgba(thT.grid,1);$('lvn').textContent='OLEADA '+wave;$('lvt').textContent=WNAMES[(wave-1)%WNAMES.length];
   const vel=(wcfg(wave).speed/8.5).toFixed(1).replace('.',',');$('lvd').textContent=(isTun(wave)?'Túnel circular: muévete por todo el anillo. ':wave===1?'Derriba toda la formación. ':'')+(wave>1?'Velocidad x'+vel+'.':'');if(isTun(wave))$('lvt').textContent='TÚNEL '+WNAMES[(wave-1)%WNAMES.length];const h=$('lvt');h.style.color=c;h.style.textShadow=`0 0 12px ${c},0 0 32px ${c}`;
@@ -447,20 +455,37 @@ function snd(f,d,type='square',v=.05,f2){if(!AC||!sfxOn)return;const t=AC.curren
   if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02)}
 const nbuf=()=>{if(!NBUF){const n=AC.sampleRate*.5;NBUF=AC.createBuffer(1,n,AC.sampleRate);const d=NBUF.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1}return NBUF};
 function noise(){if(!AC||!sfxOn)return;const s=AC.createBufferSource(),g=AC.createGain(),t=AC.currentTime;g.gain.setValueAtTime(.28,t);g.gain.exponentialRampToValueAtTime(.001,t+.6);s.buffer=nbuf();s.connect(g).connect(AC.destination);s.start();s.stop(t+.6);snd(140,.6,'sawtooth',.08,35)}
-const PROG=[[62,65,69],[58,62,65],[53,57,60],[60,64,67]],mtf=m=>440*2**((m-69)/12);
+/* seis canciones originales en modo menor; cada oleada usa una (y vuelve a empezar). '-' alarga la nota, '_' silencio */
+const _='_',h='-';
+const SONGS=[
+ {root:57,bpm:118,prog:[[0,3,7],[-4,0,3],[3,7,10],[-2,2,5]],bass:'oct',lead:[12,h,15,h,19,h,17,15, 12,h,10,h,7,h,10,h, 12,h,15,h,19,h,22,19, 17,h,15,h,12,h,h,_]},
+ {root:55,bpm:124,prog:[[0,3,7],[5,8,12],[-2,2,5],[3,7,10]],bass:'drive',lead:[7,h,10,12,h,10,7,h, 8,h,12,h,15,h,12,h, 10,h,14,h,17,h,14,10, 15,h,h,14,12,h,10,h]},
+ {root:59,bpm:132,prog:[[0,3,7],[-2,2,5],[-4,0,3],[-2,2,5]],bass:'drive',lead:[12,15,19,24,19,15,12,15, 10,14,17,22,17,14,10,14, 8,12,15,20,15,12,8,12, 10,14,17,22,26,22,17,14]},
+ {root:53,bpm:120,prog:[[0,3,7],[7,10,14],[-4,0,3],[5,8,12]],bass:'oct',lead:[15,h,14,h,12,h,10,12, 14,h,10,h,7,h,_,_, 12,h,15,h,20,h,19,17, 17,h,15,h,12,h,h,h]},
+ {root:60,bpm:128,prog:[[-4,0,3],[-2,2,5],[0,3,7],[0,3,7]],bass:'gallop',lead:[8,h,10,h,12,h,15,h, 14,h,12,h,10,h,14,h, 15,h,h,12,h,h,19,h, 17,h,15,h,12,h,_,_]},
+ {root:56,bpm:136,prog:[[0,3,7],[3,7,10],[-2,2,5],[5,8,12]],bass:'gallop',lead:[12,_,24,_,22,24,27,h, 15,_,27,_,26,24,22,h, 14,_,22,_,24,26,29,h, 29,27,24,h,20,h,24,h]}];
+const song=()=>SONGS[(wave-1)%SONGS.length],mtf=m=>440*2**((m-69)/12);
 function musSched(){const on=musOn&&['play','clear','dying'].includes(st);musG.gain.setTargetAtTime(on?.11:0,AC.currentTime,on?.4:.15);
-  if(!on){musNext=Math.max(musNext,AC.currentTime+.05);return}const sp=60/(118+Math.min(wave,10)*3)/4;
-  while(musNext<AC.currentTime+.2){mstep(musStep,musNext,sp);musNext+=sp;musStep++}}
+  if(!on){musNext=Math.max(musNext,AC.currentTime+.05);return}const sg=song(),sp=60/(sg.bpm+Math.min(wave,12)*1.5)/4;
+  while(musNext<AC.currentTime+.2){mstep(musStep,musNext,sp,sg);musNext+=sp;musStep++}}
 function mtone(f,t,d,type,v,cut,att=.005){const o=AC.createOscillator(),g=AC.createGain(),fl=AC.createBiquadFilter();o.type=type;o.frequency.value=f;fl.type='lowpass';fl.frequency.value=cut;
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+att);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(fl).connect(g).connect(musG);o.start(t);o.stop(t+d+.05)}
 function mnoise(t,d,v,ft,ff){const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=nbuf();f.type=ft;f.frequency.value=ff;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(f).connect(g).connect(musG);s.start(t);s.stop(t+d+.02)}
-function mstep(i,t,sp){const s=i%16,bar=Math.floor(i/16)%4,tr=[0,2,-3,5,-2,4,7][(wave-1)%7],ch=PROG[bar].map(n=>n+tr);
-  if(s%2===0)mtone(mtf(ch[0]-24),t,sp*1.6,'sawtooth',.2,650);if(s%4===3)mtone(mtf(ch[0]-12),t,sp,'sawtooth',.12,900);
-  const ar=[0,2,1,2,0,2,1,0][s%8];mtone(mtf(ch[ar]+12+(s>=8&&bar%2?12:0)),t,sp*.8,'square',.04,2600);
-  if(s===0)ch.forEach(n=>mtone(mtf(n),t,sp*16,'triangle',.035,1300,.5));
+function mstep(i,t,sp,sg){const s=i%16,bar=Math.floor(i/16)%4,R0=sg.root,ch=sg.prog[bar].map(n=>n+R0);
+  // bajo
+  if(sg.bass==='oct'){if(s%2===0)mtone(mtf(ch[0]-24+(s%4===2?12:0)),t,sp*1.7,'sawtooth',.2,650)}
+  else if(sg.bass==='drive'){if(s%2===0)mtone(mtf(ch[0]-24),t,sp*1.5,'sawtooth',.2,700)}
+  else{if(s%4!==1)mtone(mtf(ch[0]-24+(s%8===6?7:0)),t,sp*.9,'sawtooth',.2,750)}
+  // arpegio suave y acorde
+  if(s%2===1)mtone(mtf(ch[[0,1,2,1][(s>>1)%4]]+12),t,sp*.7,'square',.022,1800);
+  if(s===0)ch.forEach(n=>mtone(mtf(n),t,sp*16,'triangle',.03,1300,.5));
+  // melodía principal (corcheas)
+  if(s%2===0){const L=sg.lead,k=(bar*8+(s>>1))%L.length,n=L[k];if(typeof n==='number'){let len=1;while(L[(k+len)%L.length]===h&&len<8)len++;
+    const f=mtf(R0+12+n);mtone(f,t,sp*2*len*.95,'square',.05,3200,.01);mtone(f*1.006,t,sp*2*len*.95,'sawtooth',.02,2400,.01)}}
+  // batería
   if(s%4===0){const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(42,t+.12);g.gain.setValueAtTime(.55,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);o.connect(g).connect(musG);o.start(t);o.stop(t+.24)}
   if(s===4||s===12)mnoise(t,.16,.22,'bandpass',2000);if(s%2===1)mnoise(t,.04,.07,'highpass',7500)}
-function audUI(){$('bMus').textContent='MÚSICA '+(musOn?'ON':'OFF');$('bSfx').textContent='EFECTOS '+(sfxOn?'ON':'OFF')}
+function audUI(){$('bMus').classList.toggle('off',!musOn);$('bSfx').classList.toggle('off',!sfxOn);$('bMus').setAttribute('aria-pressed',musOn);$('bSfx').setAttribute('aria-pressed',sfxOn)}
 $('bMus').onclick=()=>{musOn=!musOn;try{localStorage.setItem('tetron_mus',musOn?'1':'0')}catch(e){}audUI();audioStart()};
 $('bSfx').onclick=()=>{sfxOn=!sfxOn;try{localStorage.setItem('tetron_sfx',sfxOn?'1':'0')}catch(e){}audUI();audioStart()};
 audUI();
