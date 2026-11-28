@@ -39,17 +39,17 @@ html,body{margin:0;height:100%;background:#000;color:var(--ink);overflow:hidden;
 .aud button.off{color:#55607a}
 .aud button.off::after{content:"";position:absolute;left:7px;right:7px;top:50%;height:2px;background:#ff3b5c;transform:rotate(-35deg)}
 @media (prefers-reduced-motion:reduce){.up span{animation:none}}
-#pad{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(98vw,560px);height:92px;display:flex;align-items:stretch;gap:0;touch-action:none;opacity:.82;filter:drop-shadow(0 0 14px #22e6ff55)}
+#pad{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(98vw,560px);height:92px;display:flex;align-items:stretch;gap:0;touch-action:none;opacity:.55;filter:drop-shadow(0 0 10px #22e6ff40)}
 #pad button{position:relative;flex:1;min-width:0;display:flex;align-items:center;justify-content:center;border:2px solid #22e6ffa0;color:#22e6ff;cursor:pointer;touch-action:none;
-  background:linear-gradient(180deg,#22e6ff33 0%,#03101c66 55%,#22e6ff22 100%);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
+  background:linear-gradient(180deg,#22e6ff26 0%,#03101c33 55%,#22e6ff14 100%);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
   box-shadow:inset 0 2px 0 #ffffff40,inset 0 -10px 24px #22e6ff22;transition:transform .06s,background .06s}
 #pad button svg{width:46%;max-width:54px;height:auto;filter:drop-shadow(0 0 6px currentColor);pointer-events:none}
 #pad .l,#pad .r{flex:1.6}
 #pad .l{border-radius:46px 0 0 46px;border-right-width:1px}
 #pad .r{border-radius:0 46px 46px 0;border-left-width:1px}
-#pad .fire{flex:1;border-radius:0;border-left-width:1px;border-right-width:1px;border-color:#ffe23ab0;color:#ffe23a;flex-direction:column;gap:2px;
-  background:radial-gradient(ellipse at 50% 30%,#ffe23a40,#1a120366 60%,#ffb30022);box-shadow:inset 0 2px 0 #ffffff50,inset 0 -12px 26px #ffb30030,0 0 18px #ffb30044}
-#pad .fire svg{width:40px}
+#pad .fire{flex:1.3;border-radius:0;border-left-width:1px;border-right-width:1px;border-color:#ffe23ab0;color:#ffe23a;flex-direction:column;gap:2px;
+  background:radial-gradient(ellipse at 50% 30%,#ffe23a30,#1a120333 60%,#ffb30014);box-shadow:inset 0 2px 0 #ffffff50,inset 0 -12px 26px #ffb30030,0 0 18px #ffb30044}
+#pad .fire svg{width:46px}
 #pad .fire b{font:800 13px Orbitron,sans-serif;letter-spacing:.22em;text-shadow:0 0 8px #ffb300}
 #pad button.on{transform:scale(.95);background:linear-gradient(180deg,#22e6ff88,#0b355099);box-shadow:inset 0 0 26px #22e6ffaa}
 #pad .fire.on{background:radial-gradient(ellipse at 50% 40%,#ffe23aaa,#3a2a0399)}
@@ -139,7 +139,7 @@ const $=id=>document.getElementById(id);
 const rgba=(c,a)=>`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`;
 const rnd=(a,b)=>a+Math.random()*(b-a), ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const NEAR=.35, XW=8.6;var fitReady=false;let XWc=XW,wf=1,wfMin=1,nT=0,narrowing=false,obs=[],obsT=3;
+const NEAR=.35, XW=8.6;var fitReady=false;let NCOL=10,NALIVE=46,XWc=XW,wf=1,wfMin=1,nT=0,narrowing=false,obs=[],obsT=3;
 
 /* ---------- paletas por oleada (mismas que TETRON) ---------- */
 const THEMES=[
@@ -293,10 +293,11 @@ try{best=Math.max(+localStorage.getItem('galactron_best')||0,recs[0]?recs[0].s:0
 const LAYOUT=[['flag',[3,6]],['escort',[2,3,4,5,6,7]],['fighter',[1,2,3,4,5,6,7,8]],['drone',[0,1,2,3,4,5,6,7,8,9]],['drone',[0,1,2,3,4,5,6,7,8,9]],['drone',[0,1,2,3,4,5,6,7,8,9]]];
 const ZTOP=23,ROWG=1.8,COLG=1.5;
 const disarr=()=>wfMin<1?clamp((1-wf)/(1-wfMin),0,1):0;
-const slotPos=e=>TUN?[(e.col-4.5+(e.row%2)*.5)*CT/10+sway,ZTOP+4-e.row*3.2]:[((e.col-4.5)*COLG+sway)*wf+(e.jx||0)*disarr(),ZTOP-e.row*ROWG+(e.jz||0)*disarr()];
+const slotPos=e=>TUN?[(e.col-4.5+(e.row%2)*.5)*CT/10+sway,ZTOP+4-e.row*3.2]:(()=>{const D0=disarr(),st0=e.ni!=null?e.ni/Math.max(1,NALIVE):0,D=clamp(D0*1.7-st0*.7,0,1),q=D*D*(3-2*D),wx=(e.col-4.5)*COLG+sway,wz=ZTOP-e.row*ROWG;if(q<=0||e.ni==null)return[wx,wz];
+  const nc=NCOL,r=Math.floor(e.ni/nc),inRow=Math.min(nc,NALIVE-r*nc),k=e.ni%nc,nx=(k-(inRow-1)/2)*COLG+sway*.5,nz=ZTOP+3-r*1.6;return[wx+(nx-wx)*q,wz+(nz-wz)*q]})();
 function wcfg(w){return{diveEvery:Math.max(.55,3-(w-1)*.3),maxDivers:Math.min(10,2+w),speed:Math.min(23,8.5+(w-1)*1.2),fireP:Math.min(.92,.3+(w-1)*.08),bspeed:Math.min(25,11+(w-1)*1.3),frenzy:Math.min(6,2+Math.floor(w/2))}}
 
-function newWave(){musStep=0;obs=[];obsT=3;nT=0;wf=1;XWc=XW;wfMin=(!isTun(wave)&&wave>=2)?Math.max(.48,.62-(wave-2)*.02):1;TUN=isTun(wave);TBt=TB=TUN?1:0;applyFit();enemies=[];LAYOUT.forEach(([t,cols],row)=>cols.forEach(col=>{const e={jx:rnd(-1.4,1.4),jz:rnd(-2.4,2.4),t,row,col,st:'in',x:0,z:0,ang:0,flap:Math.random()*6,hp:1,ent:rnd(0,1.4)+row*.18};
+function newWave(){musStep=0;obs=[];obsT=3;nT=0;wf=1;XWc=XW;wfMin=(!isTun(wave)&&wave>=2)?Math.max(.48,.62-(wave-2)*.02):1;NCOL=Math.max(4,Math.floor(2*XW*wfMin/COLG));TUN=isTun(wave);TBt=TB=TUN?1:0;applyFit();enemies=[];LAYOUT.forEach(([t,cols],row)=>cols.forEach(col=>{const e={jx:rnd(-1.4,1.4),jz:rnd(-2.4,2.4),t,row,col,st:'in',x:0,z:0,ang:0,flap:Math.random()*6,hp:1,ent:rnd(0,1.4)+row*.18};
     const[sx,sz]=slotPos(e);e.x=sx+(col<5?-14:14);e.z=sz+8;enemies.push(e)}));
   ebul=[];diveCD=2.5;thT=THEMES[(wave-1)%THEMES.length];banner();hud()}
 function newGame(){camU=0;score=0;wave=1;lives=3;extraGiven=false;parts=[];pops=[];shot=null;player={x:0,z:0,alive:true,inv:2};respawnT=0;st='play';newWave();audioStart()}
@@ -344,6 +345,7 @@ function update(dt){
   if(wfMin<1&&st==='play'){nT+=dt;const ph=nT%15,nar=ph>6&&ph<12;if(nar&&!narrowing)say('¡LA PISTA SE ESTRECHA!','#ff9a2a');narrowing=nar;wf+=((nar?wfMin:1)-wf)*Math.min(1,dt*1.2)}
   else if(wfMin>=1)wf+=(1-wf)*Math.min(1,dt*2);
   XWc=XW*wf;
+  {const ord=enemies.slice().sort((a,b)=>a.row-b.row||a.col-b.col);ord.forEach((e,i)=>e.ni=i);NALIVE=ord.length}
   // obstáculos vectoriales (oleadas planas desde la 3)
   if(st==='play'&&!TUN&&wave>=3){obsT-=dt;if(obsT<=0){obs.push({x:rnd(-XWc+.7,XWc-.7),z:72,r:rnd(0,6),s:rnd(.75,1.05),k:ri(0,2)});obsT=rnd(1.3,2.5)*Math.max(.55,1-(wave-3)*.06)}}
   {const vs=6+wave*1.4;for(const o of obs){o.z-=vs*dt;o.r+=dt*1.6;o.x=clamp(o.x,-XWc+.5,XWc-.5);
