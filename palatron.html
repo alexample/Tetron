@@ -147,7 +147,7 @@ body.demo .dmo{display:block}body.demo #pad,body.demo #kbd{display:none}
   <div class="credit">CRÉDITO 01 · PARTIDOS A 7</div>
   <div class="cols">
     <div><h3>— REGLAS —</h3><div class="adv in-all" id="rules" style="grid-template-columns:1fr;max-width:320px;line-height:2;font-size:10px;text-align:left">
-      <span>▸ GANA EL PRIMERO EN LLEGAR A 7</span><span>▸ GANA EL PARTIDO Y SUBES DE NIVEL</span><span>▸ PIERDE UN PARTIDO Y SE ACABA</span><span>▸ GOLPEA CON EL BORDE: MÁS ÁNGULO</span><span>▸ CADA GOLPE ACELERA LA BOLA</span></div></div>
+      <span>▸ GANA EL PRIMERO EN LLEGAR A 7</span><span>▸ GANA EL PARTIDO Y SUBES DE NIVEL</span><span>▸ PIERDE UN PARTIDO Y SE ACABA</span><span>▸ GOLPEA CON EL BORDE: MÁS ÁNGULO</span><span>▸ CADA GOLPE ACELERA LA BOLA</span><span>▸ CON EL TIEMPO SALEN DESNIVELES:</span><span>&nbsp;&nbsp;CUESTA ARRIBA FRENA, ABAJO ACELERA</span></div></div>
     <div><h3>— MEJORES JUGADORES —</h3><table class="recs" id="recMenu"></table></div>
   </div>
   <details><summary>CÓMO SE JUEGA</summary>
@@ -229,11 +229,15 @@ function flushBoxes(){boxes.sort((p,q)=>(q.z-p.z)||(Math.abs(q.x-eye[0])-Math.ab
 var DEMO=false;
 let st='menu',time=0,score=0,level=1,best=0,ps=0,as=0,serveT=0,serveDir=1,rally=0,gsc=0,lvlT=0;
 let me={x:0,v:0,tx:null},ai={x:0,v:0,aim:0,err:0},ball={x:0,z:LEN/2,vx:0,vz:0,sp:9,live:false},trail=[],parts=[],pops=[],keyDir=0;
+/* desniveles: la pista se ondula según avanza el partido; plana junto a las palas */
+let TA=0,mT=0,tph=0,warned=false;
+function H(x,z){if(TA<=.001)return 0;const w=Math.sin(Math.PI*clamp(z/LEN,0,1)),e=w*w*w;return TA*e*(Math.sin(z*.62+tph)+.5*Math.sin(x*.75+tph*1.3+z*.25))}
+const GRAV=26;
 let recs=[];try{recs=JSON.parse(localStorage.getItem('palatron_recs')||'[]');if(!Array.isArray(recs))recs=[]}catch(e){recs=[]}
 try{best=Math.max(+localStorage.getItem('palatron_best')||0,recs[0]?recs[0].s:0)}catch(e){}
 function lcfg(L){return{ball:Math.min(20,8.5+(L-1)*1.3),aiSp:Math.min(17,5.2+(L-1)*1.6),aiErr:Math.max(.12,1.15-(L-1)*.16),aiLook:clamp(.62-(L-1)*.06,.2,.62),padW:Math.max(1.6,2.4-(L-1)*.08),aiW:Math.min(2.6,2.2+(L-1)*.04)}}
 const C=()=>lcfg(level);
-function newMatch(){ps=0;as=0;rally=0;me.x=0;ai.x=0;thT=THEMES[(level-1)%THEMES.length];serveDir=1;serve();serveT=1.8;banner();hud()}
+function newMatch(){mT=0;TA=0;warned=false;tph=rnd(0,6);ps=0;as=0;rally=0;me.x=0;ai.x=0;thT=THEMES[(level-1)%THEMES.length];serveDir=1;serve();serveT=1.8;banner();hud()}
 function newGame(){score=0;level=1;parts=[];pops=[];st='play';newMatch();audioStart()}
 function serve(){ball={x:0,z:LEN/2,vx:0,vz:0,sp:C().ball,live:false};serveT=1.1;trail=[]}
 function launchBall(){const a=rnd(-.35,.35);ball.vx=Math.sin(a)*ball.sp;ball.vz=Math.cos(a)*ball.sp*serveDir;ball.live=true;snd(880,.06,'square',.05)}
@@ -246,7 +250,7 @@ function point(mine){if(mine){ps++;const pts=100*level+rally*10;score+=pts;pops.
   else serve();if(score>best&&best>0&&!beatShown&&!DEMO){beatShown=true;setTimeout(()=>say('¡NUEVO RÉCORD!','#ffe23a'),700)}hud()}
 let beatShown=false;
 
-function paddleHit(px,w,toward){const off=clamp((ball.x-px)/(w/2+BS/2),-1,1),ang=off*1.05;rally++;ball.sp=Math.min(ball.sp*1.045,C().ball*1.9);
+function paddleHit(px,w,toward){const off=clamp((ball.x-px)/(w/2+BS/2),-1,1),ang=off*1.05;rally++;ball.sp=Math.min(Math.max(ball.sp,Math.hypot(ball.vx,ball.vz)*.85)*1.045,C().ball*1.9);
   ball.vx=Math.sin(ang)*ball.sp;ball.vz=Math.cos(ang)*ball.sp*toward;snd(toward>0?520:440,.05,'square',.06);explode(ball.x,ball.z,toward>0?PCOL:ACOL,8,.3)}
 
 function update(dt){time+=dt;shake=Math.max(0,shake-dt);gsc+=dt*(3+level);
@@ -257,6 +261,8 @@ function update(dt){time+=dt;shake=Math.max(0,shake-dt);gsc+=dt*(3+level);
   if(st==='dying'){lvlT-=dt;if(lvlT<=0)gameOver();return}
   if(st!=='play')return;
   const cf=C();
+  mT+=dt;tph+=dt*.12;const tgt=Math.min(1.7,1+level*.12)*clamp((mT-12)/25,0,1);TA+=(tgt-TA)*Math.min(1,dt*.8);
+  if(!warned&&tgt>.05){warned=true;say('¡DESNIVELES!','#ff9a2a');snd(200,.6,'sawtooth',.04,90)}
   // tu pala
   const lim=HW-cf.padW/2;
   if(me.tx!=null){const d=me.tx-me.x;me.x+=clamp(d,-30*dt,30*dt)}else me.x+=keyDir*14*dt;me.x=clamp(me.x,-lim,lim);camX+=(me.x-camX)*Math.min(1,dt*4);
@@ -268,7 +274,10 @@ function update(dt){time+=dt;shake=Math.max(0,shake-dt);gsc+=dt*(3+level);
   ai.x+=clamp(target-ai.x,-cf.aiSp*dt,cf.aiSp*dt);ai.x=clamp(ai.x,-alim,alim);
   // bola
   if(!ball.live){serveT-=dt;if(serveT<=0)launchBall();return}
-  const n=Math.ceil(ball.sp*dt/.25);for(let i=0;i<n;i++){const h=dt/n;ball.x+=ball.vx*h;ball.z+=ball.vz*h;
+  const n=Math.ceil((Math.hypot(ball.vx,ball.vz)+1)*dt/.25);for(let i=0;i<n;i++){const h=dt/n;
+    if(TA>.01){const e=.06,gx=(H(ball.x+e,ball.z)-H(ball.x-e,ball.z))/(2*e),gz=(H(ball.x,ball.z+e)-H(ball.x,ball.z-e))/(2*e);ball.vx-=GRAV*gx*h;ball.vz-=GRAV*gz*h;
+      const dir=Math.sign(ball.vz)||1,mn=3.2;if(Math.abs(ball.vz)<mn)ball.vz=dir*mn;const sp=Math.hypot(ball.vx,ball.vz),mx=C().ball*2.1;if(sp>mx){ball.vx*=mx/sp;ball.vz*=mx/sp}}
+    ball.x+=ball.vx*h;ball.z+=ball.vz*h;
     const wl=HW-BS/2;if(ball.x>wl){ball.x=2*wl-ball.x;ball.vx=-Math.abs(ball.vx);snd(260,.04,'square',.04)}if(ball.x<-wl){ball.x=-2*wl-ball.x;ball.vx=Math.abs(ball.vx);snd(260,.04,'square',.04)}
     if(ball.vz<0&&ball.z<=PZ+BS/2+.18&&ball.z>PZ-.4&&Math.abs(ball.x-me.x)<cf.padW/2+BS/2){ball.z=PZ+BS/2+.18;paddleHit(me.x,cf.padW,1)}
     if(ball.vz>0&&ball.z>=LEN-PZ-BS/2-.18&&ball.z<LEN-PZ+.4&&Math.abs(ball.x-ai.x)<cf.aiW/2+BS/2){ball.z=LEN-PZ-BS/2-.18;paddleHit(ai.x,cf.aiW,-1)}
@@ -276,7 +285,7 @@ function update(dt){time+=dt;shake=Math.max(0,shake-dt);gsc+=dt*(3+level);
   if(ball.live){trail.push([ball.x,ball.z]);if(trail.length>9)trail.shift()}}
 
 /* ---------- dibujo ---------- */
-function digit(n,cx,cz,px,col,a){const s=String(n);const W2=s.length*4-1;[...s].forEach((d,k)=>{const g=DIG[+d];for(let r=0;r<5;r++)for(let c=0;c<3;c++)if(g[r*3+c]==='1')box(cx+(k*4+c-(W2-1)/2)*px,cz+(2-r)*px,px*.86,px*.86,.08,col,a)})}
+function digit(n,cx,cz,px,col,a){const s=String(n);const W2=s.length*4-1;[...s].forEach((d,k)=>{const g=DIG[+d];for(let r=0;r<5;r++)for(let c=0;c<3;c++)if(g[r*3+c]==='1'){const X=cx+(k*4+c-(W2-1)/2)*px,Z=cz+(2-r)*px;box(X,Z,px*.86,px*.86,.08,col,a,H(X,Z))}})}
 function draw(){setCam();ctx.globalCompositeOperation='source-over';
   const hz=S(P(eye[0],0,4000))[1],cl=v=>clamp(v,0,1),g=ctx.createLinearGradient(0,0,0,ch);g.addColorStop(0,'#000');g.addColorStop(cl(hz/ch-.14),rgba(th.sky.map(v=>v*.25),1));g.addColorStop(cl(hz/ch),rgba(th.sky,1));g.addColorStop(cl(hz/ch+.02),'#04030c');g.addColorStop(1,'#010208');
   ctx.fillStyle=g;ctx.fillRect(0,0,cw,ch);
@@ -286,21 +295,24 @@ function draw(){setCam();ctx.globalCompositeOperation='source-over';
   const pp=new Path2D();for(const[x,z,s2]of[[-22,40,9],[24,52,11],[-30,70,13],[18,85,8]]){const A=[[x-s2,0,z-s2],[x+s2,0,z-s2],[x+s2,0,z+s2],[x-s2,0,z+s2]].map(q=>P(...q)),T=P(x,s2*1.5,z);for(let i=0;i<4;i++){seg(pp,A[i],A[(i+1)%4]);seg(pp,A[i],T)}}glow(pp,th.pyr,.35);
   const op=new Path2D(),zo=gsc%2;for(let z=-8-zo;z<90;z+=2){seg(op,P(-30,0,z),P(-HW-.6,0,z));seg(op,P(HW+.6,0,z),P(30,0,z))}for(let x=-30;x<=30;x+=2)if(Math.abs(x)>HW+.6)seg(op,P(x,0,-8),P(x,0,90));glow(op,th.out,.3,1);
   // pista
-  const cp=new Path2D();for(let z=0;z<=LEN;z+=1)seg(cp,P(-HW,0,z),P(HW,0,z));for(let x=-HW;x<=HW;x+=1)seg(cp,P(x,0,0),P(x,0,LEN));glow(cp,th.grid,.45,1);
+  if(TA>.02){const up=new Path2D(),dn=new Path2D(),q=(x0,z0)=>{const A=[[x0,z0],[x0+1,z0],[x0+1,z0+1],[x0,z0+1]].map(([x,z])=>P(x,H(x,z),z));if(A.some(v=>v[2]<NEAR))return;const hc=H(x0+.5,z0+.5),pth=hc>0?up:dn,S4=A.map(S);pth.moveTo(...S4[0]);S4.slice(1).forEach(v=>pth.lineTo(...v));pth.closePath()};
+    for(let z=0;z<LEN;z++)for(let x=-HW;x<HW;x++)q(x,z);ctx.globalCompositeOperation='source-over';ctx.fillStyle=rgba(th.grid,.13*Math.min(1,TA));ctx.fill(up);ctx.fillStyle=`rgba(0,0,0,${.35*Math.min(1,TA)})`;ctx.fill(dn);ctx.globalCompositeOperation='lighter'}
+  const cp=new Path2D(),st2=TA>.02?.5:2*HW;for(let z=0;z<=LEN;z+=1)for(let x=-HW;x<HW-1e-6;x+=st2)seg(cp,P(x,H(x,z),z),P(x+st2,H(x+st2,z),z));
+  for(let x=-HW;x<=HW;x+=1)for(let z=0;z<LEN-1e-6;z+=(TA>.02?.5:LEN))seg(cp,P(x,H(x,z),z),P(x,H(x,z+(TA>.02?.5:LEN)),z+(TA>.02?.5:LEN)));glow(cp,th.grid,.45,1);
   const ln=new Path2D();seg(ln,P(-HW,.01,0),P(HW,.01,0));seg(ln,P(-HW,.01,LEN),P(HW,.01,LEN));glow(ln,th.grid,.9,1.6);
   // red central discontinua
-  for(let x=-HW+.25;x<HW;x+=.8)box(x+.2,LEN/2,.4,.12,.05,[255,255,255],.75);
+  for(let x=-HW+.25;x<HW;x+=.8)box(x+.2,LEN/2,.4,.12,.05,[255,255,255],.75,H(x+.2,LEN/2));
   // marcadores de 8 bits sobre la pista
   digit(as,0,LEN*.75,.55,ACOL,.55);digit(ps,0,LEN*.25,.55,PCOL,.55);
   // bordes laterales de bloques
-  for(let z=0;z<LEN;z+=1){box(-HW-.3,z+.5,.5,.9,.55,th.rail,.9);box(HW+.3,z+.5,.5,.9,.55,th.rail,.9)}
+  for(let z=0;z<LEN;z+=1){box(-HW-.3,z+.5,.5,.9,.55,th.rail,.9,H(-HW,z+.5));box(HW+.3,z+.5,.5,.9,.55,th.rail,.9,H(HW,z+.5))}
   const cf=C();
   // palas de bloques
   const pad=(x,z,w,col)=>{const n=Math.round(w/.4),bw=w/n;for(let i=0;i<n;i++)box(x-w/2+bw*(i+.5),z,bw*.9,.36,.55,col)};
   pad(ai.x,LEN-PZ,cf.aiW,ACOL);pad(me.x,PZ,cf.padW,PCOL);
   // estela y bola
-  trail.forEach(([x,z],i)=>box(x,z,BS*.8,BS*.8,.06,BCOL,(i+1)/trail.length*.35));
-  if(st==='play'||st==='won'||st==='dying'){const bl=!ball.live&&Math.sin(time*20)>0;box(ball.x,ball.z,BS,BS,BS,BCOL,bl?.3:1,.08)}
+  trail.forEach(([x,z],i)=>box(x,z,BS*.8,BS*.8,.06,BCOL,(i+1)/trail.length*.35,H(x,z)));
+  if(st==='play'||st==='won'||st==='dying'){const bl=!ball.live&&Math.sin(time*20)>0;box(ball.x,ball.z,BS,BS,BS,BCOL,bl?.3:1,H(ball.x,ball.z)+.08)}
   flushBoxes();
   // sombra de la bola
   ctx.globalCompositeOperation='lighter';
