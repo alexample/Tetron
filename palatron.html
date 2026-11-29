@@ -140,19 +140,19 @@ body.demo .dmo{display:block}body.demo #pad,body.demo #kbd{display:none}
   <button data-a="L" class="l" aria-label="Izquierda"><svg viewBox="0 0 40 40"><path d="M26 6 L10 20 L26 34" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <button data-a="R" class="r" aria-label="Derecha"><svg viewBox="0 0 40 40"><path d="M14 6 L30 20 L14 34" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 </div>
-<div id="kbd"><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> MOVER &nbsp; <kbd>RATÓN</kbd> TAMBIÉN &nbsp; <kbd>P</kbd> PAUSA</div>
+<div id="kbd"><kbd>←</kbd><kbd>→</kbd> MOVER &nbsp; <kbd>RATÓN</kbd> TAMBIÉN &nbsp; <kbd>P</kbd> PAUSA</div>
 <div class="arc show" id="menu">
   <div class="marq" style="border-color:#3dff7a;box-shadow:0 0 18px #3dff7a,inset 0 0 18px #3dff7a66;background:linear-gradient(180deg,#06240f,#020a05)"><h1 style="text-shadow:3px 0 0 #3dff7a,-3px 0 0 #22e6ff,0 0 16px #fff,0 0 34px #3dff7a">PALATRON</h1><small>NEÓN ARCADE · 1 JUGADOR</small></div>
   <button class="start" id="play">PULSA START</button>
   <div class="credit">CRÉDITO 01 · PARTIDOS A 7</div>
   <div class="cols">
     <div><h3>— REGLAS —</h3><div class="adv in-all" id="rules" style="grid-template-columns:1fr;max-width:320px;line-height:2;font-size:10px;text-align:left">
-      <span>▸ GANA EL PRIMERO EN LLEGAR A 7</span><span>▸ GANA EL PARTIDO Y SUBES DE NIVEL</span><span>▸ PIERDE UN PARTIDO Y SE ACABA</span><span>▸ GOLPEA CON EL BORDE: MÁS ÁNGULO</span><span>▸ CADA GOLPE ACELERA LA BOLA</span><span>▸ OLAS: CUESTA ARRIBA FRENA, ABAJO ACELERA</span><span>▸ PUEDES AVANZAR HASTA LA MITAD</span><span>▸ CÁPSULAS: <b style="color:#ff3b5c;font-weight:400">F</b> RÁPIDA <b style="color:#ffe23a;font-weight:400">M</b> MULTIBOLA <b style="color:#22e6ff;font-weight:400">D</b> DEJADA</span><span>&nbsp;&nbsp;<b style="color:#3dff7a;font-weight:400">G</b> PALA GRANDE <b style="color:#c45bff;font-weight:400">S</b> PALA MINI</span></div></div>
+      <span>▸ GANA EL PRIMERO EN LLEGAR A 7</span><span>▸ GANA EL PARTIDO Y SUBES DE NIVEL</span><span>▸ PIERDE UN PARTIDO Y SE ACABA</span><span>▸ GOLPEA CON EL BORDE: MÁS ÁNGULO</span><span>▸ CADA GOLPE ACELERA LA BOLA</span><span>▸ VIENEN OLAS: SUBIENDO FRENA, BAJANDO ACELERA</span><span>▸ CÁPSULAS: <b style="color:#ff3b5c;font-weight:400">F</b> RÁPIDA <b style="color:#ffe23a;font-weight:400">M</b> MULTIBOLA <b style="color:#22e6ff;font-weight:400">D</b> DEJADA</span><span>&nbsp;&nbsp;<b style="color:#3dff7a;font-weight:400">G</b> PALA GRANDE <b style="color:#c45bff;font-weight:400">S</b> PALA MINI</span></div></div>
     <div><h3>— MEJORES JUGADORES —</h3><table class="recs" id="recMenu"></table></div>
   </div>
   <details><summary>CÓMO SE JUEGA</summary>
   <p>Tu pala está abajo, la de la máquina al fondo. Devuélvele la bola sin que se te escape. Golpea con el centro de la pala para tiros rectos y con los bordes para tiros cruzados. Cada nivel la máquina se mueve más rápido y la bola sale más viva.</p>
-  <div class="keys"><b>← → ↑ ↓ · WASD</b><span>mover la pala (adelante hasta la red)</span><b>TÁCTIL · RATÓN</b><span>la pala va donde pongas el dedo; golpea avanzando para hacer un smash</span><b>P</b><span>pausa</span></div></details>
+  <div class="keys"><b>◀ ▶ · A D</b><span>mover la pala</span><b>TÁCTIL · RATÓN</b><span>la pala sigue a tu dedo</span><b>P</b><span>pausa</span></div></details>
   <a href="index.html" style="display:inline-block;margin-top:18px;font:400 11px 'Press Start 2P',monospace;letter-spacing:.1em;color:#9fc0da;border:1.5px solid #2a4a66;border-radius:10px;padding:14px 18px;text-decoration:none">◀ JUEGOS</a>
 </div>
 <div class="ov" id="over"><div class="box">
@@ -228,12 +228,12 @@ function flushBoxes(){boxes.sort((p,q)=>(q.z-p.z)||(Math.abs(q.x-eye[0])-Math.ab
 /* ---------- estado ---------- */
 var DEMO=false;
 let st='menu',time=0,score=0,level=1,best=0,ps=0,as=0,serveT=0,serveDir=1,rally=0,gsc=0,lvlT=0;
-const ZMAXP=LEN/2-.8,ZMINA=LEN/2+.8;
+const ZMAXP=PZ,ZMINA=LEN-PZ;
 let me={x:0,z:PZ,vz:0,tx:null,tz:null},ai={x:0,z:LEN-PZ,vz:0,err:0,aimFor:-1,zt:LEN-PZ},balls=[],parts=[],pops=[],caps=[],capT=6,keyDir=0,keyDz=0;
 let eff={pG:0,pS:0,aG:0,aS:0};
-/* desniveles: olas que avanzan por la autopista hacia ti; planas sólo en las líneas de fondo */
+/* desniveles: olas de la misma altura en todo el ancho, que avanzan hacia ti y van y vienen; planas junto a las palas */
 let TA=0,mT=0,tph=0,warned=false;
-function H(x,z){if(TA<=.001)return 0;const w=clamp(Math.min(z,LEN-z)/2.2,0,1),e=w*w*(3-2*w);return TA*e*(Math.sin(z*.62+tph)+.5*Math.sin(x*.75+tph*.7+z*.25))}
+function H(x,z){if(TA<=.001)return 0;const w=clamp(Math.min(z,LEN-z)/2.2,0,1),e=w*w*(3-2*w);return TA*e*(Math.sin(z*.62+tph)+.35*Math.sin(z*1.3+tph*1.6))}
 const GRAV=26;
 let recs=[];try{recs=JSON.parse(localStorage.getItem('palatron_recs')||'[]');if(!Array.isArray(recs))recs=[]}catch(e){recs=[]}
 try{best=Math.max(+localStorage.getItem('palatron_best')||0,recs[0]?recs[0].s:0)}catch(e){}
@@ -256,7 +256,7 @@ function point(mine,b){balls=balls.filter(o=>o!==b);
   else if(!balls.length)serve();if(score>best&&best>0&&!beatShown&&!DEMO){beatShown=true;setTimeout(()=>say('¡NUEVO RÉCORD!','#ffe23a'),700)}hud()}
 let beatShown=false;
 function paddleHit(b,px,w,toward,pvz){const off=clamp((b.x-px)/(w/2+BS/2),-1,1),ang=off*1.05;rally++;b.slow=false;b.last=toward;
-  const smash=1+clamp(pvz*toward/18,0,.35);b.sp=Math.min(Math.max(b.sp,Math.hypot(b.vx,b.vz)*.85)*1.045*smash,C().ball*2);
+  const smash=1;b.sp=Math.min(Math.max(b.sp,Math.hypot(b.vx,b.vz)*.85)*1.045*smash,C().ball*2);
   b.vx=Math.sin(ang)*b.sp;b.vz=Math.cos(ang)*b.sp*toward;snd(toward>0?520:440,.05,'square',.06);if(smash>1.12){say('¡SMASH!','#ffe23a');shake=.2}explode(b.x,b.z,toward>0?PCOL:ACOL,8,.3)}
 function takeCap(c,b){const who=b.last||1,mine=who>0;explode(c.x,c.z,c.c,24,.6);snd(1200,.2,'square',.05,600);
   if(c.k==='F'){for(const o of balls){o.vx*=1.35;o.vz*=1.35;o.sp*=1.35}}
@@ -277,13 +277,12 @@ function update(dt){time+=dt;shake=Math.max(0,shake-dt);
   if(st!=='play')return;
   const cf=C();
   // olas de la autopista
-  mT+=dt;const ws=cf.wave;tph+=dt*ws;gsc+=dt*ws/.62;const tgt=Math.min(1.7,1+level*.12)*clamp((mT-12)/25,0,1);TA+=(tgt-TA)*Math.min(1,dt*.8);
-  if(!warned&&tgt>.05){warned=true;say('¡DESNIVELES!','#ff9a2a');snd(200,.6,'sawtooth',.04,90)}
+  mT+=dt;tph+=dt*cf.wave;const ph=(mT-10)%22,on=mT>10&&ph<12,tgt=on?Math.min(1.7,1+level*.12):0;TA+=(tgt-TA)*Math.min(1,dt*.9);
+  if(on&&!warned){warned=true;say('¡DESNIVELES!','#ff9a2a');snd(200,.6,'sawtooth',.04,90)}if(!on&&warned&&TA<.05){warned=false}
   for(const k in eff)eff[k]=Math.max(0,eff[k]-dt);
   // tu pala: izquierda/derecha y adelante/atrás hasta la mitad
   const pw=pW(),lim=HW-pw/2,z0=me.z;
   if(me.tx!=null){me.x+=clamp(me.tx-me.x,-30*dt,30*dt)}else me.x+=keyDir*14*dt;
-  if(me.tz!=null){me.z+=clamp(me.tz-me.z,-16*dt,16*dt)}else me.z+=keyDz*9*dt;
   me.x=clamp(me.x,-lim,lim);me.z=clamp(me.z,PZ,ZMAXP);me.vz=(me.z-z0)/dt;camX+=(me.x-camX)*Math.min(1,dt*4);
   // la máquina: sigue la bola más peligrosa y también avanza o retrocede
   const aw=aW(),alim=HW-aw/2;let target=0;
@@ -311,6 +310,11 @@ function update(dt){time+=dt;shake=Math.max(0,shake-dt);
     b.trail.push([b.x,b.z]);if(b.trail.length>9)b.trail.shift()}}
 
 /* ---------- dibujo ---------- */
+// los números del marcador encienden casillas de la propia rejilla (1 casilla = 1 píxel)
+function digitGrid(n,zTop,col){const s=String(n),W2=s.length*4-1,x0=-Math.floor(W2/2)-1+(W2%2?0:1),fp=new Path2D(),lp=new Path2D();
+  [...s].forEach((d,k)=>{const g=DIG[+d];for(let r=0;r<5;r++)for(let c=0;c<3;c++)if(g[r*3+c]==='1'){const X=x0+k*4+c,Z=zTop-1-r,A=[[X,Z],[X+1,Z],[X+1,Z+1],[X,Z+1]].map(([x,z])=>P(x,H(x,z)+.01,z));
+    if(A.some(v=>v[2]<NEAR))continue;const S4=A.map(S);fp.moveTo(...S4[0]);S4.slice(1).forEach(v=>fp.lineTo(...v));fp.closePath()}});
+  ctx.globalCompositeOperation='lighter';ctx.fillStyle=rgba(col,.32);ctx.fill(fp);glow(fp,col,.8,1.1)}
 function digit(n,cx,cz,px,col,a){const s=String(n);const W2=s.length*4-1;[...s].forEach((d,k)=>{const g=DIG[+d];for(let r=0;r<5;r++)for(let c=0;c<3;c++)if(g[r*3+c]==='1'){const X=cx+(k*4+c-(W2-1)/2)*px,Z=cz+(2-r)*px;box(X,Z,px*.86,px*.86,.08,col,a,H(X,Z))}})}
 function draw(){setCam();ctx.globalCompositeOperation='source-over';
   const hz=S(P(eye[0],0,4000))[1],cl=v=>clamp(v,0,1),g=ctx.createLinearGradient(0,0,0,ch);g.addColorStop(0,'#000');g.addColorStop(cl(hz/ch-.14),rgba(th.sky.map(v=>v*.25),1));g.addColorStop(cl(hz/ch),rgba(th.sky,1));g.addColorStop(cl(hz/ch+.02),'#04030c');g.addColorStop(1,'#010208');
@@ -327,9 +331,8 @@ function draw(){setCam();ctx.globalCompositeOperation='source-over';
   for(let x=-HW;x<=HW;x+=1)for(let z=0;z<LEN-1e-6;z+=(TA>.02?.5:LEN))seg(cp,P(x,H(x,z),z),P(x,H(x,z+(TA>.02?.5:LEN)),z+(TA>.02?.5:LEN)));glow(cp,th.grid,.45,1);
   const ln=new Path2D();seg(ln,P(-HW,.01,0),P(HW,.01,0));seg(ln,P(-HW,.01,LEN),P(HW,.01,LEN));glow(ln,th.grid,.9,1.6);
   // límite de avance de las palas
-  const lm=new Path2D();for(const z of[ZMAXP,ZMINA])for(let x=-HW;x<HW;x+=.6)seg(lm,P(x,H(x,z)+.02,z),P(x+.3,H(x+.3,z)+.02,z));glow(lm,[255,255,255],.25,1);
   for(let x=-HW+.25;x<HW;x+=.8)box(x+.2,LEN/2,.4,.12,.05,[255,255,255],.75,H(x+.2,LEN/2));
-  digit(as,0,LEN*.75,.55,ACOL,.55);digit(ps,0,LEN*.25,.55,PCOL,.55);
+  digitGrid(as,LEN-3,ACOL);digitGrid(ps,8,PCOL);
   for(let z=0;z<LEN;z+=1){box(-HW-.3,z+.5,.5,.9,.55,th.rail,.9,H(-HW,z+.5));box(HW+.3,z+.5,.5,.9,.55,th.rail,.9,H(HW,z+.5))}
   // cápsulas: píldora de dos colores que flota y late
   for(const c of caps){const y=H(c.x,c.z)+.35+.15*Math.sin(time*5+c.x),a=c.t<3&&Math.sin(time*16)>0?.35:1;box(c.x-.2,c.z,.4,.42,.42,c.c,a,y);box(c.x+.2,c.z,.4,.42,.42,[255,255,255],a,y)}
@@ -429,7 +432,7 @@ document.querySelectorAll('#pad button').forEach(b=>{const a=b.dataset.a;let sw=
   b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);b.classList.add('on');sw={sx:e.clientX,on:false};held[a]=1;updDir()});
   b.addEventListener('pointermove',e=>{if(!sw)return;if(!sw.on&&Math.abs(e.clientX-sw.sx)>14){sw.on=true;held[a]=0;updDir()}if(sw.on)me.tx=toX(e.clientX)});
   ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,up))});
-const aimAt=e=>{const q=toCourt(e.clientX,e.clientY);if(q){me.tx=clamp(q[0],-HW,HW);me.tz=clamp(q[1],PZ,ZMAXP)}else me.tx=toX(e.clientX)};
+const aimAt=e=>{me.tx=toX(e.clientX)};
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);aimAt(e)});
 cv.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||e.buttons)aimAt(e)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)});
@@ -439,7 +442,7 @@ let attractT=12;
 function start(){if(DEMO){DEMO=false;document.body.classList.remove('demo')}if(st==='over')saveRec();$('menu').classList.remove('show');$('over').classList.remove('show');beatShown=false;me.tx=null;newGame();hud()}
 function startDemo(){DEMO=true;document.body.classList.add('demo');$('menu').classList.remove('show');newGame();level=ri(1,5);newMatch();attractT=24;$('lvl').classList.remove('show')}
 function endDemo(){DEMO=false;document.body.classList.remove('demo');st='menu';score=0;level=1;ps=as=0;balls=[];caps=[];hud();$('menu').classList.add('show');attractT=13;showRecs($('recMenu'),-1)}
-function demoAI(dt){const b=balls.filter(o=>o.live&&o.vz<0&&o.z>me.z).sort((p,q)=>(p.z-me.z)/-p.vz-(q.z-me.z)/-q.vz)[0];if(b){me.tx=clamp(predictX(b,me.z)+Math.sin(time*1.3)*pW()*.3,-HW,HW);me.tz=b.z>LEN*.42?PZ+3:PZ+1}else{me.tx=0;me.tz=PZ+2}}
+function demoAI(dt){const b=balls.filter(o=>o.live&&o.vz<0&&o.z>me.z).sort((p,q)=>(p.z-me.z)/-p.vz-(q.z-me.z)/-q.vz)[0];if(b){me.tx=clamp(predictX(b,me.z)+Math.sin(time*1.3)*pW()*.3,-HW,HW);}else me.tx=0}
 addEventListener('pointerdown',e=>{if(DEMO){e.preventDefault();e.stopPropagation();start()}else if(st==='menu')audioStart()},true);
 addEventListener('keydown',e=>{if(DEMO){e.preventDefault();e.stopPropagation();start()}else if(st==='menu')audioStart()},true);
 $('play').onclick=e=>{e.stopPropagation();start()};$('again').onclick=start;$('resume').onclick=()=>pause(false);$('saveRec').onclick=saveRec;
@@ -449,7 +452,7 @@ showRecs($('recMenu'),-1);hud();
 /* ---------- bucle ---------- */
 let lt=performance.now();
 function frame(t){const dt=Math.min(.05,(t-lt)/1000);lt=t;if(st!=='pause'&&st!=='over')update(dt);else time+=dt*.3;
-  if(st==='menu'){time+=dt;gsc+=dt*6;attractT-=dt;camX=Math.sin(time*.4)*2;if(attractT<=0)startDemo()}
+  if(st==='menu'){time+=dt;attractT-=dt;camX=Math.sin(time*.4)*2;if(attractT<=0)startDemo()}
   if(DEMO){demoAI(dt);attractT-=dt;if(attractT<=0||st==='dying'||st==='won')endDemo()}
   try{draw()}catch(e){console.error(e)}requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
