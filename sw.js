@@ -1,6 +1,6 @@
 // NEÓN ARCADE service worker: juego disponible sin conexión.
 // Cambia VERSION cada vez que subas una versión nueva del juego.
-const VERSION = 'neon-v26';
+const VERSION = 'neon-v27';
 const SHELL = ['./', 'index.html', 'tetron.html', 'galactron.html', 'palatron.html', 'burbutron.html', 'config.js', 'manifest.webmanifest',
   'icon-192.png', 'icon-512.png', 'maskable-512.png', 'apple-touch-icon.png'];
 
