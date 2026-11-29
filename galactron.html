@@ -83,6 +83,34 @@ html,body{margin:0;height:100%;background:#000;color:var(--ink);overflow:hidden;
 #nameBox.show{display:flex}
 #nm{font:800 18px Orbitron,sans-serif;text-transform:uppercase;width:190px;padding:10px 12px;border-radius:8px;border:1.5px solid var(--cy);background:#03101c;color:#fff;text-align:center;letter-spacing:.12em}
 #saveRec{margin-top:0;padding:10px 18px;font-size:14px}
+.arc{position:fixed;inset:0;display:none;z-index:6;overflow:auto;background:radial-gradient(ellipse at 50% 35%,#0a0420e6,#000000f5 70%);font-family:'Press Start 2P',monospace;color:#dff6ff;text-align:center;padding:calc(18px + env(safe-area-inset-top)) 14px 24px}
+.arc.show{display:block}
+.arc::before{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#0000 0 2px,#00000059 2px 4px);z-index:1}
+.arc::after{content:"";position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 120px 30px #000;z-index:1}
+.arc>*{position:relative;z-index:2}
+.marq{margin:4px auto 2px;max-width:520px;border:3px solid #ff2bd6;border-radius:14px;padding:16px 8px 12px;box-shadow:0 0 18px #ff2bd6,inset 0 0 18px #ff2bd666;background:linear-gradient(180deg,#24083a,#07020f)}
+.marq h1{margin:0;font:400 clamp(26px,8.6vw,50px)/1.1 'Press Start 2P',monospace;color:#fff;letter-spacing:.02em;
+  text-shadow:3px 0 0 #ff2bd6,-3px 0 0 #22e6ff,0 0 16px #fff,0 0 34px #ff2bd6;animation:flick 4s infinite}
+.marq small{display:block;margin-top:10px;font-size:9px;color:#ffe23a;letter-spacing:.2em}
+@keyframes flick{0%,92%,100%{opacity:1}93%{opacity:.4}95%{opacity:1}96%{opacity:.6}}
+.arc h3{font:400 11px 'Press Start 2P',monospace;color:#ff3b5c;letter-spacing:.12em;margin:22px 0 10px;text-shadow:0 0 8px #ff3b5c}
+.adv{display:grid;grid-template-columns:auto auto;gap:10px 14px;justify-content:center;align-items:center;font-size:11px;margin:0 auto;max-width:420px}
+.adv canvas{width:52px;height:26px;image-rendering:pixelated;justify-self:end;filter:drop-shadow(0 0 4px currentColor)}
+.adv span{text-align:left;white-space:nowrap}
+.cols{display:flex;gap:18px;justify-content:center;flex-wrap:wrap}
+.cols>div{min-width:min(100%,250px)}
+.start{margin:22px auto 6px;display:inline-block;font:400 16px 'Press Start 2P',monospace;color:#ffe23a;background:none;border:3px solid #ffe23a;border-radius:10px;padding:16px 22px;cursor:pointer;box-shadow:0 0 18px #ffb30088,inset 0 0 14px #ffb30044;text-shadow:0 0 10px #ffb300;animation:blk 1.1s steps(1) infinite}
+.start:focus-visible{outline:2px solid #fff;outline-offset:4px}
+@keyframes blk{60%{color:#ffe23a00;text-shadow:none}}
+.credit{font-size:9px;color:#7fa8c9;letter-spacing:.15em;margin-top:8px}
+.arc .recs{font-family:'Press Start 2P',monospace;font-size:10px;max-width:360px}
+.arc .recs caption{display:none}
+.arc .recs td{border-bottom:1px dashed #1c2c44;padding:7px 4px}
+.arc details{max-width:460px;margin:18px auto 0;text-align:left;font-size:10px;line-height:1.9;color:#9fc0da}
+.arc summary{cursor:pointer;color:#22e6ff;text-align:center;list-style:none;padding:10px;border:1.5px solid #22e6ff66;border-radius:8px}
+.arc details p{font:15px/1.5 system-ui,sans-serif;color:#b9d4ea}
+.arc .keys{font-size:13px}
+@media (prefers-reduced-motion:reduce){.marq h1,.start{animation:none}}
 .legend{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;font:600 12px system-ui,sans-serif;color:#9fc0da;margin:10px 0}
 .legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px;background:var(--c);box-shadow:0 0 8px var(--c)}
 @media (prefers-reduced-motion:reduce){#msg,#lvl{transition:none}}
@@ -104,22 +132,25 @@ html,body{margin:0;height:100%;background:#000;color:var(--ink);overflow:hidden;
   <button data-a="R" class="r" aria-label="Derecha"><svg viewBox="0 0 40 40"><path d="M14 6 L30 20 L14 34" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 </div>
 <div id="kbd"><kbd>←</kbd><kbd>→</kbd> MOVER &nbsp; <kbd>ESPACIO</kbd> DISPARAR &nbsp; <kbd>P</kbd> PAUSA</div>
-<div class="ov show" id="menu"><div class="box">
-  <h1>GALACTRON</h1>
-  <button class="go" id="play" style="margin:6px 0 4px">JUGAR</button>
-  <table class="recs" id="recMenu"></table>
-  <p>Un enjambre de naves de luz flota en formación sobre la rejilla. De vez en cuando se lanzan en picado contra ti, disparando. Derríbalas a todas para pasar de oleada. Al superar el túnel saltas al hiperespacio y empieza la fase de invasores: una flota en cuadrícula que marcha de lado a lado y baja cada vez que toca el borde, con búnkeres para cubrirte y un platillo misterioso. Después del siguiente túnel vuelve el enjambre, más rápido. Cada oleada es más rápida. Desde la segunda, la pista se estrecha y se ensancha y la formación se descoloca; desde la tercera aparecen obstáculos que esquivar; y desde la cuarta, una de cada dos oleadas se juega dentro de un túnel circular: puedes moverte por todo el anillo, también por las paredes y el techo.</p>
-  <p>Solo puedes tener una bala en el aire: hasta que no pase por encima de la última fila de naves no puedes disparar otra, así que apunta bien. Las naves que caen en picado valen el doble, y la nave nodriza con su escolta, mucho más.</p>
-  <div class="legend"><span style="--c:#3b7bff">Dron 30</span><span style="--c:#c45bff">Caza 40</span><span style="--c:#ff3b5c">Escolta 50</span><span style="--c:#ffe23a">Nodriza 60–800</span></div>
+<div class="arc show" id="menu">
+  <div class="marq"><h1>GALACTRON</h1><small>NEÓN ARCADE · 1 JUGADOR</small></div>
+  <button class="start" id="play">PULSA START</button>
+  <div class="credit">CRÉDITO 01 · 6 NAVES</div>
+  <div class="cols">
+    <div><h3>— TABLA DE PUNTOS —</h3><div class="adv" id="adv"></div></div>
+    <div><h3>— MEJORES PILOTOS —</h3><table class="recs" id="recMenu"></table></div>
+  </div>
+  <details><summary>CÓMO SE JUEGA</summary>
+  <p>Un enjambre de naves de luz flota en formación y se lanza en picado contra ti. Derríbalas a todas para pasar de oleada. Al superar el túnel saltas al hiperespacio y empieza la fase de invasores: una flota en cuadrícula que marcha de lado a lado y baja al tocar el borde, con búnkeres y un platillo misterioso. Después del siguiente túnel vuelve el enjambre, más rápido.</p>
+  <p>La pista se estrecha, aparecen obstáculos y llegan túneles donde puedes moverte por todo el anillo. Solo puedes tener una bala en el aire: apunta bien.</p>
   <div class="keys">
     <b>◀ ▶ · A D</b><span>mover la nave</span>
-    <b>FUEGO · ESPACIO · W · ↑</b><span>disparar: una bala por pulsación</span>
-    <b>TÁCTIL</b><span>desliza hacia arriba para disparar; arrastra a los lados para moverte</span>
-    <b>RUEDA</b><span>girar hacia arriba: disparar</span>
+    <b>FUEGO · ESPACIO</b><span>disparar</span>
+    <b>TÁCTIL</b><span>desliza arriba: disparar · arrastra: mover</span>
     <b>P</b><span>pausa</span>
-  </div>
-  <a href="index.html" style="display:inline-block;margin-top:14px;font:800 14px Orbitron,sans-serif;letter-spacing:.12em;color:#9fc0da;border:1.5px solid #2a4a66;border-radius:10px;padding:12px 22px;text-decoration:none">◀ JUEGOS</a>
-</div></div>
+  </div></details>
+  <a href="index.html" style="display:inline-block;margin-top:18px;font:400 11px 'Press Start 2P',monospace;letter-spacing:.1em;color:#9fc0da;border:1.5px solid #2a4a66;border-radius:10px;padding:14px 18px;text-decoration:none">◀ JUEGOS</a>
+</div>
 <div class="ov" id="over"><div class="box">
   <h1 style="font-size:clamp(36px,10vw,64px)">FIN DE VUELO</h1>
   <p id="fl"></p><div class="big" id="fs">0</div>
@@ -297,7 +328,7 @@ function flushBatch(){ctx.globalCompositeOperation='source-over';ctx.fillStyle='
   ctx.globalCompositeOperation='lighter';for(const k in batch.cols){const b=batch.cols[k];glow(b.top,b.col,.95*b.a,1)}}
 
 /* ---------- estado ---------- */
-let st='menu',time=0,shake=0,score=0,wave=1,lives=3,best=0,extraGiven=false;
+let st='menu',time=0,shake=0,score=0,wave=1,lives=6,best=0,extraGiven=false;
 let player,shot=null,enemies=[],ebul=[],parts=[],pops=[],sway=0,swayT=0,diveCD=2,respawnT=0,waveT=0,keyDir=0,touchX=null;
 let recs=[];try{recs=JSON.parse(localStorage.getItem('galactron_recs')||'[]');if(!Array.isArray(recs))recs=[]}catch(e){recs=[]}
 try{best=Math.max(+localStorage.getItem('galactron_best')||0,recs[0]?recs[0].s:0)}catch(e){}
@@ -312,7 +343,7 @@ function wcfg(w){return{diveEvery:Math.max(.55,3-(w-1)*.3),maxDivers:Math.min(10
 function newWave(){musStep=0;obs=[];obsT=3;nT=0;wf=1;XWc=XW;wfMin=((wave-1)%4===1||(wave-1)%4===2)?Math.max(.48,.62-Math.floor((wave-1)/4)*.03):1;NCOL=Math.max(4,Math.floor(2*XW*wfMin/COLG));TUN=isTun(wave);INVM=isInv(wave);TBt=TB=TUN?1:0;applyFit();enemies=[];bunkers=[];ufo=null;if(INVM)newInvWave();else LAYOUT.forEach(([t,cols],row)=>cols.forEach(col=>{const e={jx:rnd(-1.4,1.4),jz:rnd(-2.4,2.4),t,row,col,st:'in',x:0,z:0,ang:0,flap:Math.random()*6,hp:1,ent:rnd(0,1.4)+row*.18};
     const[sx,sz]=slotPos(e);e.x=sx+(col<5?-14:14);e.z=sz+8;enemies.push(e)}));
   ebul=[];diveCD=2.5;thT=THEMES[(wave-1)%THEMES.length];banner();hud()}
-function newGame(){camU=0;inv=null;bunkers=[];ufo=null;INVM=false;score=0;wave=1;lives=3;extraGiven=false;parts=[];pops=[];shot=null;player={x:0,z:0,alive:true,inv:2};respawnT=0;st='play';newWave();audioStart()}
+function newGame(){camU=0;inv=null;bunkers=[];ufo=null;INVM=false;score=0;wave=1;lives=6;extraGiven=false;parts=[];pops=[];shot=null;player={x:0,z:0,alive:true,inv:2};respawnT=0;st='play';newWave();audioStart()}
 
 /* ---------- picados (Catmull-Rom) ---------- */
 /* picado al estilo de las recreativas de 1979: rizo hacia fuera, caída persiguiendo al jugador,
@@ -521,9 +552,9 @@ const base=()=>ONL.url.replace(/\/+$/,'')+'/rest/v1/scores';
 async function fetchOnline(){if(!ONL)return null;try{const r=await fetch(base()+'?select=name,score,level,extra,start_level&mode=eq.'+MODE+'&order=score.desc&limit=10',{headers:hdrs()});if(!r.ok)throw 0;
   onlList=(await r.json()).map(o=>({n:String(o.name),s:+o.score,l:+o.level,k:+o.extra}));return onlList}catch(e){return null}}
 async function sendOnline(r){if(!ONL)return false;try{const x=await fetch(base(),{method:'POST',headers:{...hdrs(),Prefer:'return=minimal'},body:JSON.stringify({mode:MODE,name:r.n,score:r.s,level:r.l,extra:r.k,start_level:1})});return x.ok}catch(e){return false}}
-function renderRecs(el,hl,list,title){list=list||recs;el.textContent='';if(!list.length&&!title){el.style.display='none';return}el.style.display='';
+function renderRecs(el,hl,list,title){list=list||recs;if(el.id==='recMenu'&&!title)title='MEJORES PILOTOS';el.textContent='';if(!list.length&&!title){el.style.display='none';return}el.style.display='';
   const cap=document.createElement('caption');cap.textContent=title||'RÉCORDS';el.appendChild(cap);
-  if(!list.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=4;td.className='sub';td.textContent='Todavía no hay récords. ¡Sé el primero!';tr.appendChild(td);el.appendChild(tr)}
+  if(!list.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=4;td.className='sub';td.textContent='SIN RÉCORDS AÚN. ¡SÉ EL PRIMERO!';tr.appendChild(td);el.appendChild(tr)}
   list.forEach((r,i)=>{const tr=document.createElement('tr');if(i===hl)tr.className='me';
     [(i+1)+'.',r.n||'---','OLEADA '+r.l,r.s].forEach((v,j)=>{const td=document.createElement('td');td.textContent=v;if(j===3)td.className='n';if(j===2)td.className='sub';tr.appendChild(td)});el.appendChild(tr)})}
 function showRecs(el,hl){if(!ONL){renderRecs(el,hl);return}renderRecs(el,-1,onlList||[],onlList?'RÉCORDS ONLINE':'RÉCORDS ONLINE · CARGANDO…');
@@ -622,6 +653,11 @@ function start(){if(st==='over')saveRec();$('menu').classList.remove('show');$('
 $('play').onclick=start;$('again').onclick=start;$('resume').onclick=()=>pause(false);$('saveRec').onclick=saveRec;
 $('toMenu').onclick=()=>{saveRec();$('over').classList.remove('show');$('menu').classList.add('show');st='menu';showRecs($('recMenu'),-1)};
 fitReady=true;fit();showRecs($('recMenu'),-1);hud();
+{const rows=[[SPR_INV.ufo[0],'= ?? MISTERIO','#ff3b5c'],[SPR.flag[0],'= 60 - 800','#ffe23a'],[SPR.escort[0],'= 50','#ff3b5c'],[SPR.fighter[0],'= 40','#c45bff'],[SPR.drone[0],'= 30','#3b7bff'],
+  [SPR_INV.ia[0],'= 40','#ff2bd6'],[SPR_INV.ib[0],'= 30','#3dff7a'],[SPR_INV.ic[0],'= 20','#ff9a2a']];
+  const adv=$('adv');for(const[g,t,c]of rows){const cv2=document.createElement('canvas');cv2.width=g[0].length;cv2.height=g.length;const x=cv2.getContext('2d');
+    g.forEach((r,j)=>[...r].forEach((k,i)=>{if(k!=='.'){x.fillStyle=rgba(PAL[k],1);x.fillRect(i,j,1,1)}}));cv2.style.color=c;
+    const sp=document.createElement('span');sp.textContent=t;sp.style.color=c;adv.append(cv2,sp)}}
 
 /* ---------- bucle ---------- */
 let lt=performance.now();
