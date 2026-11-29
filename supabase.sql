@@ -1,7 +1,7 @@
 -- TETRON: tabla de récords online. Pégalo en Supabase → SQL Editor → Run.
 create table if not exists public.scores (
   id bigint generated always as identity primary key,
-  mode text not null check (mode in ('arcade','classic','galactron','palatron')),
+  mode text not null check (mode in ('arcade','classic','galactron','palatron','burbutron')),
   name text not null check (char_length(name) between 1 and 16),
   score integer not null check (score between 1 and 10000000),
   level integer not null check (level between 1 and 200),
@@ -19,4 +19,4 @@ grant select, insert on public.scores to anon;
 
 -- Si ya habías creado la tabla antes de GALACTRON, ejecuta también esto:
 alter table public.scores drop constraint if exists scores_mode_check;
-alter table public.scores add constraint scores_mode_check check (mode in ('arcade','classic','galactron','palatron'));
+alter table public.scores add constraint scores_mode_check check (mode in ('arcade','classic','galactron','palatron','burbutron'));

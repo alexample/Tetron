@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NEÓN ARCADE</title>
 <meta name="theme-color" content="#000000">
-<meta name="description" content="Juegos arcade vectoriales en 3D con estética de neón: TETRON, GALACTRON y PALATRON.">
+<meta name="description" content="Juegos arcade vectoriales en 3D con estética de neón: TETRON, GALACTRON, PALATRON y BURBUTRON.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -99,6 +99,16 @@ footer{text-align:center;color:#55708a;font-size:13px;margin-top:34px}
       <div class="txt"><h2>PALATRON</h2><p>Tenis de mesa de 8 bits contra la máquina, visto desde detrás de tu pala. Partidos a 7: gana y sube de nivel.</p>
         <div class="row"><span class="best">RÉCORD <b id="bP">—</b></span><span class="play">JUGAR</span></div></div>
     </a>
+    <a class="cab" href="burbutron.html" style="--c:#ff3b5c">
+      <div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
+        <defs><radialGradient id="bb" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#ff8aa0"/><stop offset="1" stop-color="#8a1426"/></radialGradient></defs>
+        <g stroke="#ff3b5c" stroke-opacity=".4" fill="none"><path d="M60 40 V160 M260 40 V160 M60 40 H260 M30 172 H290"/><path d="M90 160 V110 H110 V160 M130 160 V90 H150 V160 M180 160 V100 H205 V160 M220 160 V120 H240 V160" stroke="#ff2bd6"/></g>
+        <circle cx="120" cy="70" r="22" fill="url(#bb)"/><circle cx="205" cy="96" r="13" fill="url(#bb)"/><circle cx="232" cy="60" r="8" fill="url(#bb)"/>
+        <path d="M160 160 V62 M154 70 L160 60 L166 70" stroke="#fff" stroke-width="2" fill="none"/>
+        <g fill="#22e6ff"><rect x="153" y="148" width="14" height="6"/><rect x="155" y="154" width="10" height="8" fill="#3b7bff"/></g></svg></div>
+      <div class="txt"><h2>BURBUTRON</h2><p>Revienta las burbujas que rebotan por la plaza con tu arpón. Cada una se parte en dos más pequeñas.</p>
+        <div class="row"><span class="best">RÉCORD <b id="bB">—</b></span><span class="play">JUGAR</span></div></div>
+    </a>
     <div class="cab soon" aria-label="Próximamente">
       <div class="art"><svg viewBox="0 0 320 180" aria-hidden="true"><g stroke="#55607a" fill="none" stroke-width="2" stroke-dasharray="6 6"><rect x="110" y="40" width="100" height="100" rx="12"/></g><text x="160" y="98" fill="#7f8aa3" font-family="Orbitron,sans-serif" font-size="28" text-anchor="middle">?</text></svg></div>
       <div class="txt"><h2>PRÓXIMAMENTE</h2><p>La próxima cabina está en construcción.</p><div class="row"><span class="best"></span><span class="play">EN OBRAS</span></div></div>
@@ -109,7 +119,7 @@ footer{text-align:center;color:#55708a;font-size:13px;margin-top:34px}
 <script>
 {
   const get=k=>{try{return +localStorage.getItem(k)||0}catch(e){return 0}};
-  const t=Math.max(get('tetron_best'),get('tetron_best_c')),g=get('galactron_best'),pb=get('palatron_best');if(pb)document.getElementById('bP').textContent=pb;
+  const t=Math.max(get('tetron_best'),get('tetron_best_c')),g=get('galactron_best'),pb=get('palatron_best'),bb=get('burbutron_best');if(bb)document.getElementById('bB').textContent=bb;if(pb)document.getElementById('bP').textContent=pb;
   if(t)document.getElementById('bT').textContent=t;
   if(g)document.getElementById('bG').textContent=g;
   if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
