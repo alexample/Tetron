@@ -147,7 +147,7 @@ body.demo .dmo{display:block}body.demo #pad,body.demo #kbd{display:none}
   <div class="credit">CRÉDITO 01 · PARTIDOS A 7</div>
   <div class="cols">
     <div><h3>— REGLAS —</h3><div class="adv in-all" id="rules" style="grid-template-columns:1fr;max-width:320px;line-height:2;font-size:10px;text-align:left">
-      <span>▸ GANA EL PRIMERO EN LLEGAR A 7</span><span>▸ GANA EL PARTIDO Y SUBES DE NIVEL</span><span>▸ PIERDE UN PARTIDO Y SE ACABA</span><span>▸ GOLPEA CON EL BORDE: MÁS ÁNGULO</span><span>▸ CADA GOLPE ACELERA LA BOLA</span><span>▸ CÁPSULAS (LA BOLA LAS ACTIVA):</span><span>&nbsp;&nbsp;<b style="color:#ff9a2a;font-weight:400">O</b> OLAS: SUBIENDO FRENA, BAJANDO ACELERA</span><span>&nbsp;&nbsp;<b style="color:#22e6ff;font-weight:400">D</b> DEJADA <b style="color:#ff3b5c;font-weight:400">F</b> BOLA RÁPIDA</span><span>&nbsp;&nbsp;<b style="color:#ff2bd6;font-weight:400">X</b> OBSTÁCULOS QUE DESVÍAN</span></div></div>
+      <span>▸ GANA EL PRIMERO EN LLEGAR A 7</span><span>▸ GANA EL PARTIDO Y SUBES DE NIVEL</span><span>▸ PIERDE UN PARTIDO Y SE ACABA</span><span>▸ GOLPEA CON EL BORDE: MÁS ÁNGULO</span><span>▸ CADA GOLPE ACELERA LA BOLA</span><span>▸ CÁPSULAS (LA BOLA LAS ACTIVA):</span><span>&nbsp;&nbsp;<b style="color:#ff9a2a;font-weight:400">O</b> OLAS: SUBIENDO FRENA, BAJANDO ACELERA</span><span>&nbsp;&nbsp;<b style="color:#ff3b5c;font-weight:400">F</b> BOLA RÁPIDA (SE SUMA)</span><span>&nbsp;&nbsp;<b style="color:#ff2bd6;font-weight:400">X</b> OBSTÁCULOS QUE DESVÍAN</span><span>▸ TODO DURA HASTA EL SIGUIENTE PUNTO</span></div></div>
     <div><h3>— MEJORES JUGADORES —</h3><table class="recs" id="recMenu"></table></div>
   </div>
   <details><summary>CÓMO SE JUEGA</summary>
@@ -241,14 +241,15 @@ function lcfg(L){return{ball:Math.min(20,8.5+(L-1)*1.3),aiSp:Math.min(17,5.2+(L-
 const C=()=>lcfg(level);
 const pW=()=>C().padW*(eff.pG>0?1.55:1)*(eff.pS>0?.6:1),aW=()=>C().aiW*(eff.aG>0?1.55:1)*(eff.aS>0?.6:1);
 /* cápsulas: las activa la bola al pasar; el poder es para quien la golpeó por última vez */
-const CAPS=[{k:'O',n:'¡OLAS!',c:[255,150,40]},{k:'D',n:'DEJADA',c:[34,230,255]},{k:'F',n:'BOLA RÁPIDA',c:[255,59,92]},{k:'X',n:'¡OBSTÁCULOS!',c:[255,43,214]}];
-let waveT=0,obst=[],obstT=0;
-function newMatch(){mT=0;TA=0;warned=false;tph=rnd(0,6);ps=0;as=0;rally=0;me.x=0;me.z=PZ;ai.x=0;ai.z=LEN-PZ;caps=[];capT=5;eff={pG:0,pS:0,aG:0,aS:0};waveT=0;obst=[];obstT=0;thT=THEMES[(level-1)%THEMES.length];serveDir=1;serve();serveT=1.8;banner();hud()}
+const CAPS=[{k:'O',n:'¡OLAS!',c:[255,150,40]},{k:'F',n:'BOLA RÁPIDA',c:[255,59,92]},{k:'X',n:'¡OBSTÁCULOS!',c:[255,43,214]}];
+let waveT=0,obst=[],obstT=0,spdMul=1,spdN=0;
+function newMatch(){mT=0;TA=0;warned=false;tph=rnd(0,6);ps=0;as=0;rally=0;me.x=0;me.z=PZ;ai.x=0;ai.z=LEN-PZ;caps=[];capT=5;eff={pG:0,pS:0,aG:0,aS:0};waveT=0;obst=[];obstT=0;spdMul=1;spdN=0;thT=THEMES[(level-1)%THEMES.length];serveDir=1;serve();serveT=1.8;banner();hud()}
 function newGame(){score=0;level=1;parts=[];pops=[];st='play';newMatch();audioStart()}
 function serve(){balls=[{x:0,z:LEN/2,vx:0,vz:0,sp:C().ball,live:false,last:0,slow:false,trail:[]}];serveT=1.1}
 function launchBall(b){const a=rnd(-.35,.35);b.vx=Math.sin(a)*b.sp;b.vz=Math.cos(a)*b.sp*serveDir;b.live=true;b.last=-serveDir;snd(880,.06,'square',.05)}
 function explode(x,z,col,n,y=.4){for(let i=0;i<n;i++){const a=rnd(0,6.28),s=rnd(2,9);parts.push({x,y,z,vx:Math.cos(a)*s,vy:rnd(1,6),vz:Math.sin(a)*s,l:rnd(.15,.4),w:rnd(-14,14),ph:rnd(0,6),life:rnd(.6,1.2),col})}}
 function point(mine,b){balls=balls.filter(o=>o!==b);
+  if(waveT||obst.length||spdN){for(const o of obst)explode(o.x,o.z,[255,43,214],12);obst=[];waveT=0;obstT=0;spdMul=1;spdN=0;caps=[];capT=5}
   if(mine){ps++;const pts=100*level+rally*10;score+=pts;pops.push({x:b.x,z:LEN-1,t:0,txt:'+'+pts});say('¡PUNTO!','#3dff7a');[784,1046].forEach((f,i)=>setTimeout(()=>snd(f,.12,'square',.05),i*90))}
   else{as++;say('PUNTO MÁQUINA','#ff2bd6');snd(180,.35,'square',.06,90);shake=.4}
   explode(b.x,clamp(b.z,0,LEN),mine?PCOL:ACOL,30);if(!balls.length)rally=0;serveDir=mine?1:-1;
@@ -257,14 +258,14 @@ function point(mine,b){balls=balls.filter(o=>o!==b);
   else if(!balls.length)serve();if(score>best&&best>0&&!beatShown&&!DEMO){beatShown=true;setTimeout(()=>say('¡NUEVO RÉCORD!','#ffe23a'),700)}hud()}
 let beatShown=false;
 function paddleHit(b,px,w,toward,pvz){const off=clamp((b.x-px)/(w/2+BS/2),-1,1),ang=off*1.05;rally++;b.slow=false;b.last=toward;
-  const smash=1;b.sp=Math.min(Math.max(b.sp,Math.hypot(b.vx,b.vz)*.85)*1.045*smash,C().ball*2);
+  const smash=1;b.sp=Math.min(Math.max(b.sp,Math.hypot(b.vx,b.vz)*.85)*1.045*smash,C().ball*2*spdMul);
   b.vx=Math.sin(ang)*b.sp;b.vz=Math.cos(ang)*b.sp*toward;snd(toward>0?520:440,.05,'square',.06);if(smash>1.12){say('¡SMASH!','#ffe23a');shake=.2}explode(b.x,b.z,toward>0?PCOL:ACOL,8,.3)}
 function takeCap(c,b){explode(c.x,c.z,c.c,24,.6);snd(1200,.2,'square',.05,600);
-  if(c.k==='F'){for(const o of balls){o.vx*=1.35;o.vz*=1.35;o.sp*=1.35}}
+  if(c.k==='F'){spdN++;spdMul=1+.3*spdN;for(const o of balls){o.vx*=1.3;o.vz*=1.3;o.sp*=1.3}c={...c,n:'BOLA RÁPIDA x'+spdMul.toFixed(1).replace('.',',')}}
   else if(c.k==='D'){b.slow=true}
-  else if(c.k==='O'){waveT=12+level;snd(200,.6,'sawtooth',.04,90)}
+  else if(c.k==='O'){waveT=1;snd(200,.6,'sawtooth',.04,90)}
   else if(c.k==='X'){obst=[];const n=2+Math.min(3,Math.floor(level/2));for(let k=0;k<n;k++)for(let tr=0;tr<20;tr++){const o={x:rnd(-HW+1.2,HW-1.2),z:rnd(4.5,LEN-4.5),r:rnd(.55,.8),k:ri(0,2),a:rnd(0,6),g:0};
-      if(obst.every(q=>Math.hypot(q.x-o.x,q.z-o.z)>2.2)&&Math.hypot(o.x-b.x,o.z-b.z)>2){obst.push(o);break}}obstT=14}
+      if(obst.every(q=>Math.hypot(q.x-o.x,q.z-o.z)>2.2)&&Math.hypot(o.x-b.x,o.z-b.z)>2){obst.push(o);break}}obstT=1}
   say(c.n,rgba(c.c,1))}
 // ¿dónde cruzará la bola el plano z? (con rebotes en los laterales)
 function predictX(b,z){const t=(z-b.z)/b.vz;let x=b.x+b.vx*t,W2=2*(HW-BS/2);x=((x+HW-BS/2)%(2*W2)+2*W2)%(2*W2);if(x>W2)x=2*W2-x;return x-(HW-BS/2)}
@@ -278,8 +279,8 @@ function update(dt){time+=dt;shake=Math.max(0,shake-dt);
   if(st!=='play')return;
   const cf=C();
   // olas de la autopista
-  mT+=dt;tph+=dt*cf.wave;waveT=Math.max(0,waveT-dt);const tgt=waveT>0?Math.min(1.7,1+level*.12):0;TA+=(tgt-TA)*Math.min(1,dt*.9);
-  obstT=Math.max(0,obstT-dt);for(const o of obst){o.a+=dt*1.5;o.g=Math.min(1,o.g+dt*2.5)}if(obstT<=0&&obst.length){for(const o of obst)explode(o.x,o.z,[255,43,214],12);obst=[]}
+  mT+=dt;tph+=dt*cf.wave;const tgt=waveT>0?Math.min(1.7,1+level*.12):0;TA+=(tgt-TA)*Math.min(1,dt*.9);
+  for(const o of obst){o.a+=dt*1.5;o.g=Math.min(1,o.g+dt*2.5)}
   for(const k in eff)eff[k]=Math.max(0,eff[k]-dt);
   // tu pala: izquierda/derecha y adelante/atrás hasta la mitad
   const pw=pW(),lim=HW-pw/2,z0=me.z;
@@ -299,7 +300,7 @@ function update(dt){time+=dt;shake=Math.max(0,shake-dt);
   for(const b of balls.slice()){if(!b.live)continue;
     const n=Math.ceil((Math.hypot(b.vx,b.vz)+1)*dt/.22);for(let i=0;i<n;i++){const h=dt/n;
       if(TA>.01){const e=.06,gx=(H(b.x+e,b.z)-H(b.x-e,b.z))/(2*e),gz=(H(b.x,b.z+e)-H(b.x,b.z-e))/(2*e);b.vx-=GRAV*gx*h;b.vz-=GRAV*gz*h}
-      const dir=Math.sign(b.vz)||1,mn=b.slow?2.2:3.2;if(Math.abs(b.vz)<mn)b.vz=dir*mn;let sp=Math.hypot(b.vx,b.vz),mx=b.slow?C().ball*.45:C().ball*2.2;if(sp>mx){b.vx*=mx/sp;b.vz*=mx/sp}
+      const dir=Math.sign(b.vz)||1,mn=b.slow?2.2:3.2;if(Math.abs(b.vz)<mn)b.vz=dir*mn;let sp=Math.hypot(b.vx,b.vz),mx=C().ball*2.2*spdMul;if(sp>mx){b.vx*=mx/sp;b.vz*=mx/sp}
       b.x+=b.vx*h;b.z+=b.vz*h;
       const wl=HW-BS/2;if(b.x>wl){b.x=2*wl-b.x;b.vx=-Math.abs(b.vx);snd(260,.04,'square',.04)}if(b.x<-wl){b.x=-2*wl-b.x;b.vx=Math.abs(b.vx);snd(260,.04,'square',.04)}
       const fp=me.z+BS/2+.18,fa=ai.z-BS/2-.18;
@@ -337,7 +338,7 @@ function draw(){setCam();ctx.globalCompositeOperation='source-over';
   digitGrid(as,LEN-3,ACOL);digitGrid(ps,8,PCOL);
   for(let z=0;z<LEN;z+=1){box(-HW-.3,z+.5,.5,.9,.55,th.rail,.9,H(-HW,z+.5));box(HW+.3,z+.5,.5,.9,.55,th.rail,.9,H(HW,z+.5))}
   // obstáculos vectoriales de alambre
-  if(obst.length){const op=new Path2D(),warn=obstT<3&&Math.sin(time*16)>0;
+  if(obst.length){const op=new Path2D(),warn=false;
     for(const o of obst){const y0=H(o.x,o.z),s2=o.r*o.g,c=Math.cos(o.a),sn=Math.sin(o.a),ring=[0,1,2,3].map(i=>{const a=i*Math.PI/2;return[(Math.cos(a)*c-Math.sin(a)*sn)*s2,(Math.sin(a)*c+Math.cos(a)*sn)*s2]});
       const V=(dx,h,dz)=>P(o.x+dx,y0+h,o.z+dz);let E=[];
       if(o.k===0){const T=V(0,1.6*s2,0),B=V(0,.02,0),Rg=ring.map(([a,b])=>V(a,.8*s2,b));for(let i=0;i<4;i++)E.push([T,Rg[i]],[B,Rg[i]],[Rg[i],Rg[(i+1)%4]])}
