@@ -1,7 +1,7 @@
 {
   "name": "NEÓN ARCADE",
   "short_name": "NEÓN",
-  "description": "Juegos arcade vectoriales en 3D: TETRON y GALACTRON.",
+  "description": "Juegos arcade vectoriales en 3D: TETRON, GALACTRON y PALATRON.",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",
